@@ -1,23 +1,33 @@
 """Generate both editable manuscripts, preserving display equations as Office Math.
 
 Usage: python3 manuscript/build.py <output-directory>
-Requirements: python-docx, Pillow. Render with LibreOffice and Times New Roman.
+Requires python-docx and Pillow. Use the optional LM_ROMAN_DIR environment
+variable to select the Latin Modern Roman OTF files from a TeX distribution.
+The English edition uses the Times New Roman fallback when they are absent.
 """
 from io import BytesIO
 from pathlib import Path
+import os
 import re
+import uuid
 import sys
 from docx import Document
-from docx.enum.text import WD_ALIGN_PARAGRAPH as Align
+from docx.enum.style import WD_STYLE_TYPE
+from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT as VAlign
+from docx.enum.text import WD_ALIGN_PARAGRAPH as Align, WD_TAB_ALIGNMENT as Tab
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
-from docx.shared import Inches, Pt, RGBColor
+from docx.opc.packuri import PackURI
+from docx.opc.part import Part
+from docx.shared import Mm, Pt, RGBColor
+from lxml import etree
 from PIL import Image, ImageDraw, ImageFont
 
 BASE = Path(__file__).parent
 REPO = "https://github.com/qqhgdkktu/cubic-matching"
-FONT = "Times New Roman"
+SERIF = "Times New Roman"
+BLUE = "1B405B"
 REFS = [
     ('H. Chu and S. Fujita. Removable matchings in cubic graphs. Preprint, 10 December 2026. Theorem 1.1 and Problem 5.2, pp. 2, 13. ',
      'arXiv:2612.16664v1', 'https://arxiv.org/pdf/2612.16664v1#page=13'),
@@ -41,26 +51,9 @@ def href(p, text, url):
     h = elem('w:hyperlink')
     h.set(qn('r:id'), p.part.relate_to(url, RT.HYPERLINK, is_external=True))
     run = p.add_run(text)
-    run.font.color.rgb = RGBColor.from_string('173F66')
+    run.font.color.rgb = RGBColor.from_string(BLUE)
     h.append(run._r)
     p._p.append(h)
-
-
-def formula(p, text):
-    # The compact linear fractions are also used in the inline mathematics.
-    math = elem('m:oMath')
-    for s in re.split(r'(\s{2,})', text.strip()):
-        r = elem('m:r')
-        prop = elem('m:rPr')
-        prop.append(elem('m:sty', m__val='p'))
-        r.append(prop)
-        t = elem('m:t')
-        t.set('{http://www.w3.org/XML/1998/namespace}space', 'preserve')
-        t.text = '    ' if s.isspace() else s
-        r.append(t)
-        math.append(r)
-    p._p.append(math)
-    p.alignment = Align.CENTER
 
 
 def diagram():
@@ -100,8 +93,8 @@ def tabulate(doc, ru):
             ('14','341','6 × 4,   7 × 337')]
     t = doc.add_table(rows=len(rows),cols=3)
     t.autofit = False
-    for j,w in enumerate((1.1,1.7,3.7)):
-        t.columns[j].width = Inches(w)
+    for j,w in enumerate((30,45,85)):
+        t.columns[j].width = Mm(w)
     for i, row in enumerate(rows):
         for j, txt in enumerate(row):
             cell = t.cell(i,j)
@@ -111,7 +104,8 @@ def tabulate(doc, ru):
             f = p.paragraph_format
             f.space_before = Pt(1.3)
             f.space_after = Pt(1.3)
-            f.line_spacing = 1.0
+            f.line_spacing = Pt(13.55)
+            f.keep_with_next = True
             run = p.add_run(txt)
             run.bold = i==0
             run.font.size = Pt(11)
@@ -122,110 +116,356 @@ def tabulate(doc, ru):
     t.rows[0]._tr.get_or_add_trPr().append(elem('w:tblHeader'))
 
 
-def write(out, lang):
-    ru = lang == 'ru'
-    body = (BASE/(lang+'.txt')).read_text().splitlines()
-    doc = Document()
-    meta = doc.core_properties
-    meta.title = body[0][2:]
-    meta.subject = 'Chu–Fujita Problem 5.2, arXiv:2612.16664'
-    meta.author = meta.last_modified_by = meta.comments = ''
-    meta.keywords = '2-removable matching, 3-connected cubic graph, spanning subgraph'
-    meta.language = 'ru-RU' if ru else 'en-US'
-    section = doc.sections[0]
-    section.page_width,section.page_height = Inches(8.5),Inches(11)
-    section.left_margin = section.right_margin = Inches(1)
-    section.top_margin = section.bottom_margin = Inches(1)
-    section.header_distance = section.footer_distance = Inches(.52)
-    for sty in ['Normal','Title','Heading 1','Footer','Header','Caption']:
-        st = doc.styles[sty]
-        st.font.name = FONT
-        st.font.size = Pt({'Title':18,'Heading 1':15,'Footer':10.5,'Header':10,'Caption':10.5}.get(sty,12))
-        st.font.color.rgb=RGBColor(0,0,0)
-        st.font.bold = sty in ('Title','Heading 1')
-        st.font.italic = False
+def latin_modern(doc):
+    """Embed the editable Latin Modern typefaces when available locally."""
+    candidates = []
+    if os.environ.get('LM_ROMAN_DIR'):
+        candidates.append(Path(os.environ['LM_ROMAN_DIR']))
+    cache = Path.home() / 'Library/Caches/TectonicProject.Tectonic/bundles/data'
+    if cache.is_dir():
+        candidates.extend(sorted(cache.iterdir()))
+    faces = ('regular', 'bold', 'italic')
+    path = next((p for p in candidates if all(
+        (p / f'lmroman10-{face}.otf').is_file() for face in faces)), None)
+    if path is None:
+        return SERIF
+    family = 'Latin Modern Roman'
+    table = next(r.target_part for r in doc.part.rels.values()
+                 if r.reltype.endswith('/fontTable'))
+    root = etree.fromstring(table.blob)
+    desc = elem('w:font', w__name=family)
+    desc.append(elem('w:altName', w__val=SERIF))
+    desc.append(elem('w:family', w__val='roman'))
+    desc.append(elem('w:pitch', w__val='variable'))
+    for face in faces:
+        data = bytearray((path / f'lmroman10-{face}.otf').read_bytes())
+        key = uuid.uuid5(uuid.NAMESPACE_URL, f'urn:lmroman10:{face}')
+        # OOXML uses the reversed 16-byte key twice on the first 32 bytes.
+        for j in range(32):
+            data[j] ^= key.bytes[15 - j % 16]
+        font = Part(PackURI(f'/word/fonts/roman-{face}.odttf'),
+                    'application/vnd.openxmlformats-officedocument.obfuscatedFont',
+                    bytes(data), table.package)
+        rel = table.relate_to(font, RT.FONT)
+        desc.append(elem('w:embed' + face.title(), r__id=rel,
+                         w__fontKey='{' + str(key).upper() + '}'))
+    root.append(desc)
+    table._blob = etree.tostring(root, encoding='UTF-8', xml_declaration=True,
+                                 standalone=True)
+    return family
+
+
+def rule(p, edge, color, size, gap):
+    border = elem('w:pBdr')
+    border.append(elem('w:' + edge, w__sz=size, w__val='single',
+                       w__color=color, w__space=gap))
+    pp = p._p.get_or_add_pPr()
+    pp.insert_element_before(border, 'w:tabs', 'w:spacing', 'w:ind', 'w:jc')
+
+
+def configure(doc, ru, short, author):
+    sec = doc.sections[0]
+    sec.page_width, sec.page_height = Mm(210), Mm(297)
+    sec.left_margin = sec.right_margin = Mm(25)
+    sec.top_margin = sec.bottom_margin = Mm(25)
+    sec.header_distance, sec.footer_distance = Mm(9.4), Mm(12.5)
+    sec.different_first_page_header_footer = True
+    family = SERIF if ru else latin_modern(doc)
+    print(f'{doc.core_properties.language}: {family}')
+    # size, leading, space before, space after
+    metrics = {
+        'Normal': (11, 13.55, 0, 4),
+        'Title': (17, 23, 0, 6),
+        'Paper subtitle': (12, 15, 0, 15),
+        'Byline': (11, 13.55, 0, 5),
+        'Dateline': (10, 12, 0, 14),
+        'Heading 1': (14.5, 18, 17, 12),
+        'Footer': (11, 13.55, 0, 0),
+        'Header': (10, 12, 0, 0),
+        'Caption': (10, 12.5, 2, 6),
+        'Reference': (10.5, 13.55, 0, 6),
+        'Command': (9.5, 12, 0, 0),
+        'Equation': (11, 16, 3, 7),
+    }
+    for key, (size, leading, before, after) in metrics.items():
+        if key not in doc.styles:
+            doc.styles.add_style(key, WD_STYLE_TYPE.PARAGRAPH).base_style = doc.styles['Normal']
+        st = doc.styles[key]
+        st.font.name = 'Courier New' if key == 'Command' else family
+        st.font.size = Pt(size)
+        st.font.color.rgb = RGBColor(0, 0, 0)
+        st.font.bold = key in ('Title', 'Byline', 'Heading 1')
+        st.font.italic = key == 'Dateline'
         fmt = st.paragraph_format
-        fmt.line_spacing = 1.10 if sty=='Normal' else 1.0
-        fmt.space_before,fmt.space_after = Pt(7 if sty=='Heading 1' else 0),Pt(5)
-        for e in st.element.xpath('./w:pPr/w:pBdr'):
+        fmt.line_spacing = Pt(leading)
+        fmt.space_before, fmt.space_after = Pt(before), Pt(after)
+        fmt.widow_control = True
+        fmt.keep_with_next = key in ('Title', 'Paper subtitle', 'Byline', 'Dateline', 'Heading 1')
+        fmt.keep_together = key not in ('Normal',)
+        fmt.alignment = Align.JUSTIFY if key == 'Normal' else Align.LEFT
+        for e in st.element.xpath('./w:pPr/w:pBdr|./w:pPr/w:tabs|./w:rPr/w:spacing|./w:rPr/w:lang'):
             e.getparent().remove(e)
         for e in st.element.xpath('./w:rPr/w:rFonts'):
             for k in list(e.attrib):
-                if 'theme' in k.lower(): del e.attrib[k]
-        st.element.get_or_add_rPr().append(elem('w:lang', w__val=meta.language))
-    footer = section.footer.paragraphs[0]
-    footer.alignment=Align.CENTER
-    footer._p.append(elem('w:fldSimple',w__instr='PAGE'))
-    first = True
-    new_page = False
-    def para(style='Normal'):
-        nonlocal first, new_page
-        p = doc.add_paragraph(style=style)
-        if new_page or first:
-            p.paragraph_format.space_before = Pt(0)
-            p.paragraph_format.page_break_before = new_page
-        first = new_page = False
-        return p
-    for line in body:
-        if not line: continue
-        if line == '@@':
-            new_page = True
-        elif line.startswith('# '):
-            p = para('Title')
-            p.alignment = Align.CENTER
-            p.add_run(line[2:].replace(' в 3-связных', '\nв 3-связных'))
-        elif line.startswith('## '):
-            para('Heading 1').add_run(line[3:])
+                if 'theme' in k.lower():
+                    del e.attrib[k]
+        st.element.get_or_add_rPr().append(elem('w:lang', w__val=doc.core_properties.language))
+    # A separate first-page header leaves the title rule unobstructed.
+    h = sec.header.paragraphs[0]
+    h.style = 'Header'
+    h.paragraph_format.tab_stops.add_tab_stop(Mm(160), Tab.RIGHT)
+    h.add_run(short).font.color.rgb = RGBColor.from_string(BLUE)
+    h.add_run('\t' + author)
+    rule(h, 'bottom', '000000', 3, 1)
+    for footer in (sec.footer, sec.first_page_footer):
+        p = footer.paragraphs[0]
+        p.style = 'Footer'
+        p.alignment = Align.CENTER
+        p._p.append(elem('w:fldSimple', w__instr='PAGE'))
+
+
+def math_text(node, text, italic=False):
+    r = elem('m:r')
+    properties = elem('m:rPr')
+    if text.isspace() or text in ('⌈', '⌉'):
+        properties.append(elem('m:nor'))
+    else:
+        properties.append(elem('m:sty', m__val='i' if italic else 'p'))
+    r.append(properties)
+    t = elem('m:t')
+    t.set('{http://www.w3.org/XML/1998/namespace}space', 'preserve')
+    t.text = text
+    r.append(t)
+    node.append(r)
+
+
+def math_tokens(node, text):
+    for token in re.findall(r'[sμ][₁₂]|[a-zA-Zμ]|\s{2,}|.', text):
+        if token[-1] in '₁₂':
+            sub = elem('m:sSub')
+            main, index = elem('m:e'), elem('m:sub')
+            math_text(main, token[0], True)
+            math_text(index, '1' if token[1] == '₁' else '2')
+            sub.extend([main, index])
+            node.append(sub)
+        elif token.isspace():
+            if len(token) > 1:
+                math_text(node, '\u2003\u2003')
+        else:
+            math_text(node, token, bool(re.fullmatch(r'[a-zA-Zμ]', token)))
+
+
+def math_object(expr):
+    """Produce native Office Math with editable delimiters and fractions."""
+    om = elem('m:oMath')
+    if '⌈' in expr:
+        left, rest = expr.split('⌈')
+        value, right = rest.split('⌉')
+        num, den = value.split('/')
+        math_tokens(om, left)
+        delim = elem('m:d')
+        props = elem('m:dPr')
+        props.extend([elem('m:begChr', m__val='⌈'), elem('m:endChr', m__val='⌉'),
+                      elem('m:grow', m__val=1)])
+        ctrl = elem('m:ctrlPr')
+        ctrl_font = elem('w:rPr')
+        ctrl_font.append(elem('w:i', w__val=0))
+        ctrl.append(ctrl_font)
+        props.append(ctrl)
+        delim.append(props)
+        slot = elem('m:e')
+        frac = elem('m:f')
+        top, bottom = elem('m:num'), elem('m:den')
+        math_tokens(top, num.strip('()'))
+        math_tokens(bottom, den)
+        frac.extend([top, bottom])
+        slot.append(frac)
+        delim.append(slot)
+        om.append(delim)
+        math_tokens(om, right)
+    else:
+        math_tokens(om, expr)
+    return om
+
+
+def bookmark(p, name, num):
+    p._p.append(elem('w:bookmarkStart', w__id=num, w__name=name))
+    p._p.append(elem('w:bookmarkEnd', w__id=num))
+
+
+def equation(doc, source):
+    expr, label = re.fullmatch(r'(.+?)\s+\((\d+)\)', source).groups()
+    if label == '1':
+        # The border belongs to the centre cell, not to the equation number.
+        t = doc.add_table(rows=1, cols=3)
+        t.autofit = False
+        for i, size in enumerate((62, 36, 62)):
+            t.columns[i].width = t.cell(0, i).width = Mm(size)
+            cell = t.cell(0, i)
+            cell.vertical_alignment = VAlign.CENTER
+            p = cell.paragraphs[0]
+            p.style = 'Equation'
+            p.paragraph_format.line_spacing = 1.0
+            p.paragraph_format.space_before = p.paragraph_format.space_after = Pt(2.5)
+            if i == 1:
+                box = elem('w:tcBorders')
+                for edge in ('top', 'left', 'bottom', 'right'):
+                    box.append(elem('w:' + edge, w__val='single', w__sz=3, w__color='000000'))
+                cell._tc.get_or_add_tcPr().append(box)
+                p.alignment = Align.CENTER
+                p._p.append(math_object(expr))
+            if i == 2:
+                p.alignment = Align.RIGHT
+                p.paragraph_format.right_indent = Mm(-1.8)
+        t.rows[0]._tr.get_or_add_trPr().append(elem('w:cantSplit'))
+    else:
+        p = doc.add_paragraph(style='Equation')
+        tabs = p.paragraph_format.tab_stops
+        tabs.add_tab_stop(Mm(80), Tab.CENTER)
+        tabs.add_tab_stop(Mm(160), Tab.RIGHT)
+        p.add_run('\t')
+        p._p.append(math_object(expr))
+        p.add_run('\t')
+    bookmark(p, 'Eq' + label, int(label))
+    p.add_run(f'({label})')
+
+
+def crossref(p, text, name):
+    link = elem('w:hyperlink', w__anchor=name)
+    r = p.add_run(text)
+    r.font.color.rgb = RGBColor.from_string(BLUE)
+    link.append(r._r)
+    p._p.append(link)
+
+
+def inline(p, text):
+    """Apply emphasis, subscripts and cross-references without rasterising prose."""
+    tokens = re.compile(
+        r'(\[[1-4](?:, [^\]]+)?\]|\([1-4]\)|(?:₃,₃|[₀₁₂₃₄ᵢ]+)|'
+        r'(?<![A-Za-z/])(?:[a-zA-ZμΔε]|uv|ab|cd)(?![a-zA-Z/])|[⌊⌋⌈⌉□∖⊆≤≥≠−∅])')
+    # Cardinalities form one object, so a line cannot wrap after an opening bar.
+    pieces = re.split(r'(4\|M\| ≥ \|S\| \+ 1|s = \|S\|)', text)
+    if len(pieces) > 1:
+        for i, piece in enumerate(pieces):
+            if i % 2:
+                p._p.append(math_object(piece))
+            elif piece:
+                inline(p, piece)
+        return
+    # Keep compact inequalities and numbered graph terminology together.
+    text = re.sub(r'(?<=\d)-(?=[A-Za-zА-Яа-яЁё])', '‑', text)
+    text = re.sub(r' +([≤≥=≠<>∖⊆+−]) +', r' \1 ', text)
+    for j, chunk in enumerate(text.split('**')):
+        if j % 2:
+            r = p.add_run(chunk)
+            if chunk in ('Proof.', 'Доказательство.'):
+                r.italic = True
+            else:
+                r.bold = True
+            continue
+        for part in tokens.split(chunk):
+            if not part:
+                continue
+            if re.fullmatch(r'\[[1-4](?:, [^\]]+)?\]', part):
+                crossref(p, part, 'Ref' + part[1])
+            elif re.fullmatch(r'\([1-4]\)', part):
+                crossref(p, part, 'Eq' + part[1])
+            elif re.fullmatch(r'(?:₃,₃|[₀₁₂₃₄ᵢ]+)', part):
+                r = p.add_run(part.translate(str.maketrans('₀₁₂₃₄ᵢ', '01234i')))
+                r.font.subscript = True
+                r.italic = 'ᵢ' in part
+            elif part in ('⌊','⌋','⌈','⌉','□','∖','⊆','≤','≥','≠','−','∅'):
+                p.add_run(part).font.name = 'STIX Two Math'
+            else:
+                r = p.add_run(part)
+                if tokens.fullmatch(part) and part not in ('A', 'a', 'I', 'Δ'):
+                    r.italic = True
+
+
+def write(out, lang):
+    ru = lang == 'ru'
+    lines = (BASE / (lang + '.txt')).read_text(encoding='utf-8').splitlines()
+    title, sub, author, date, short = [line[2:] for line in lines[:5]]
+    doc = Document()
+    meta = doc.core_properties
+    meta.title = title.replace('|', ' ')
+    meta.subject = sub
+    meta.author = meta.last_modified_by = author
+    meta.comments = ''
+    meta.keywords = '2-removable matching, 3-connected cubic graph, Chu–Fujita Problem 5.2, arXiv:2612.16664'
+    meta.language = 'ru-RU' if ru else 'en-US'
+    configure(doc, ru, short, author)
+    p = doc.add_paragraph(style='Title')
+    rule(p, 'top', BLUE, 8, 17)
+    p.add_run(title.replace('|', '\n'))
+    doc.add_paragraph(sub, style='Paper subtitle')
+    doc.add_paragraph(author, style='Byline')
+    doc.add_paragraph(date, style='Dateline')
+    reproduction = False
+    for line in lines[5:]:
+        if not line:
+            continue
+        if line.startswith('## '):
+            reproduction = line[3:] in ('Reproduction', 'Воспроизведение')
+            p = doc.add_paragraph(style='Heading 1')
+            p.paragraph_format.tab_stops.add_tab_stop(Mm(8))
+            p.add_run(re.sub(r'^(\d+) +', r'\1\t', line[3:]))
         elif line.startswith('~ '):
-            p = para('Caption')
-            p.alignment = Align.CENTER if len(line)<70 else Align.LEFT
-            p.paragraph_format.keep_with_next = False
-            p.add_run(line[2:])
+            p = doc.add_paragraph(style='Caption')
+            p.alignment = Align.CENTER if len(line) < 70 else Align.LEFT
+            inline(p, line[2:])
         elif line.startswith('= '):
-            formula(para(), line[2:])
+            previous = doc.paragraphs[-1].paragraph_format
+            previous.keep_with_next = True
+            previous.space_after = Pt(7)
+            equation(doc, line[2:])
         elif line == '! Diagram':
-            p = para()
+            p = doc.add_paragraph()
             p.alignment = Align.CENTER
+            p.paragraph_format.line_spacing = 1.0
             p.paragraph_format.keep_with_next = True
-            pic = p.add_run().add_picture(diagram(),width=Inches(4.5))
+            pic = p.add_run().add_picture(diagram(), width=Mm(96))
             pic._inline.docPr.set('descr', 'a–u–b, c–v–d, uv → ab, cd')
         elif line == '! Census':
-            tabulate(doc,ru)
+            tabulate(doc, ru)
         elif line == '! Link':
-            p = para('Caption')
-            href(p,REPO,REPO)
+            p = doc.add_paragraph(style='Caption')
+            href(p, REPO, REPO)
         elif line == '! References':
-            for j,(title,link,url) in enumerate(REFS,1):
-                p=para()
-                p.paragraph_format.left_indent=Inches(.28)
-                p.paragraph_format.first_line_indent=Inches(-.28)
-                p.paragraph_format.space_after=Pt(10)
-                p.add_run(f'[{j}]  '+title)
-                href(p,link,url)
+            for j, (title, link, url) in enumerate(REFS, 1):
+                p = doc.add_paragraph(style='Reference')
+                bookmark(p, 'Ref' + str(j), 10 + j)
+                p.paragraph_format.left_indent = Mm(8)
+                p.paragraph_format.first_line_indent = Mm(-8)
+                p.paragraph_format.tab_stops.add_tab_stop(Mm(8))
+                p.add_run(f'[{j}]\t' + title)
+                href(p, link, url)
         elif line == '! Commands':
-            for s in ['lean/check.sh','python3 tests/check.py','python3 tests/binary.py',
-                      'c++ -std=c++20 -O3 tests/independent.cpp -o /tmp/cubic-check',
-                      '/tmp/cubic-check tests/fixtures']:
-                p=para()
-                p.paragraph_format.space_after=Pt(1)
-                r=p.add_run(s)
-                r.font.size=Pt(10)
-                r.font.name='Courier New'
+            commands = ['lean/check.sh', 'python3 tests/check.py', 'python3 tests/binary.py',
+                        'c++ -std=c++20 -O3 tests/independent.cpp -o /tmp/cubic-check',
+                        '/tmp/cubic-check tests/fixtures']
+            for i, cmd in enumerate(commands):
+                p = doc.add_paragraph(cmd, style='Command')
+                p.paragraph_format.keep_with_next = True
+                if i == len(commands) - 1:
+                    p.paragraph_format.space_after = Pt(5)
         else:
-            p = para()
-            p.alignment=Align.JUSTIFY
-            for i,part in enumerate(line.split('**')):
-                if i%2: p.add_run(part).bold=True
-                else:
-                    for part2 in re.split(r'(?<![\w/])([a-zA-ZμΔε](?:[₀₁₂ᵢ′]+)?)(?![\w/])',part):
-                        r=p.add_run(part2)
-                        if re.fullmatch(r'[a-zA-ZμΔε][₀₁₂ᵢ′]*',part2) and part2 not in ('A','a','I'):
-                            r.italic=True
-    doc.save(out/f'cubic-matching-{lang}.docx')
+            p = doc.add_paragraph()
+            if reproduction:
+                p.paragraph_format.keep_together = True
+                p.paragraph_format.keep_with_next = True
+            if line.startswith(('**Abstract.', '**Аннотация.')):
+                p.paragraph_format.space_after = Pt(12)
+            if line.startswith(('Thus ε', 'Следовательно, подходят')):
+                p.paragraph_format.space_before = Pt(7)
+            inline(p, line)
+    if reproduction:
+        doc.paragraphs[-1].paragraph_format.keep_with_next = False
+    doc.save(out / f'cubic-matching-{lang}.docx')
 
 
 if __name__ == '__main__':
     dest = Path(sys.argv[1])
-    dest.mkdir(parents=True,exist_ok=True)
-    for language in ('en','ru'):
-        write(dest,language)
+    dest.mkdir(parents=True, exist_ok=True)
+    for language in ('en', 'ru'):
+        write(dest, language)

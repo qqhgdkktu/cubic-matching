@@ -1,15 +1,17 @@
 # Removable matchings in 3-connected cubic graphs
 
+**Mikita Aharodni** · 12 December 2026 · Research note for technical review
+
 **Can one delete a matching of size at least (1/3 + ε)n from every sufficiently large 3-connected cubic graph and keep the graph 2-connected?**
 
 **Yes, according to the proof in this preprint.** The bound is **⌈(3n + 2)/8⌉** for every order n ≥ 4, so ε = 1/24 suffices. One prescribed edge can also be kept. This is a proposed solution to [Chu–Fujita, Problem 5.2, p. 13](https://arxiv.org/pdf/2612.16664v1#page=13), from *Removable matchings in cubic graphs* ([arXiv:2612.16664](https://arxiv.org/abs/2612.16664)).
 
-**Status, 12 December 2026.** The preprint contains a general mathematical proof. It has not undergone journal peer review. The [Lean 4 formalization](lean/Kernel.lean) covers the induction on reduction data and several local lemmas. The passage from an arbitrary graph to those data is proved in the manuscript. Two computational checks share a graph census and use different matching and connectivity algorithms.
+**Status.** The preprint contains a general mathematical proof. It has not undergone journal peer review. The [Lean 4 formalization](lean/Kernel.lean) covers the induction on reduction data and several local lemmas. The passage from an arbitrary graph to those data is proved in the manuscript. Two computational checks share a graph census and use different matching and connectivity algorithms.
 
 | Manuscript | Read | Edit | Source |
 |---|---|---|---|
-| English | [PDF](paper/cubic-matching-en.pdf) | [Word](paper/cubic-matching-en.docx) | [Text](manuscript/en.txt) |
-| По-русски | [PDF](paper/cubic-matching-ru.pdf) | [Word](paper/cubic-matching-ru.docx) | [Текст](manuscript/ru.txt) |
+| English | [PDF](paper/cubic-matching-en.pdf) | [Word](paper/cubic-matching-en.docx) | [LaTeX](manuscript/cubic-matching-en.tex) · [Text](manuscript/en.txt) |
+| По-русски | [PDF](paper/cubic-matching-ru.pdf) | [Word](paper/cubic-matching-ru.docx) | [LaTeX](manuscript/cubic-matching-ru.tex) · [Текст](manuscript/ru.txt) |
 
 [Proof outline](#proof-outline) · [Lean and computation](#verification) · [Independent check](verification/REVIEW.md) · [Русское резюме](#русское-резюме)
 
@@ -64,7 +66,7 @@ c++ -std=c++20 -O3 tests/independent.cpp -o /tmp/cubic-check
 
 The enumeration counts marked subsets on one representative of each unlabelled graph. Subsets related by automorphisms of that representative are counted separately. The finite checks play no role in the general proof.
 
-The repository includes [reproduction notes for the manuscripts](manuscript/README.md). AI assistance was used in developing the proof, preparing the manuscripts and checking the argument. The [review record](verification/REVIEW.md) distinguishes the independent computational reproduction from formal and editorial checks.
+See the [manuscript build instructions](manuscript/README.md), [SHA-256 checksums](verification/SHA256SUMS) and [citation metadata](CITATION.cff). AI assistance was used in developing the proof, preparing the manuscripts and checking the argument. The [review record](verification/REVIEW.md) distinguishes the independent computational reproduction from formal and editorial checks.
 
 ## Русское резюме
 
@@ -74,4 +76,4 @@ The repository includes [reproduction notes for the manuscripts](manuscript/READ
 
 [Препринт PDF](paper/cubic-matching-ru.pdf) · [Редактируемый Word](paper/cubic-matching-ru.docx) · [Код Lean](lean/Kernel.lean) · [Результаты перебора](verification/independent.txt)
 
-Работа не проходила журнального рецензирования. Lean проверяет индукцию при наличии данных редукций. Существование таких редукций для произвольного графа обосновано в тексте. Независимый перебор охватил все непустые множества разрешённых рёбер на 419 графах до 14 вершин.
+Автор препринта — Mikita Aharodni. В работе над доказательством и его проверкой использовался ИИ. Работа не проходила журнального рецензирования. Lean проверяет индукцию при наличии данных редукций. Существование таких редукций для произвольного графа обосновано в тексте. Независимый перебор охватил все непустые множества разрешённых рёбер на 419 графах до 14 вершин.

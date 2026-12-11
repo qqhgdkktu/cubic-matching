@@ -33,4 +33,8 @@ See the [Python census](census.txt), [transition counts](binary.txt) and [C++ ou
 
 ## Manuscript consistency
 
-After correction the separate review recompiled the Lean modules, confirmed the prescribed-edge corollary, and rendered both Word documents again. All 15 rendered pages agreed with the two supplied PDFs at the comparison resolution. The counts, diagrams, tables and five links per language were checked. Some PDF text extractors reorder mathematical delimiters on the first page. For machine-readable expressions use the manuscript sources or the formulas in the root README.
+The independent review was repeated after the Wagner example was corrected. A further editorial check compared the bilingual LaTeX and Word sources with the argument at [acac585](https://github.com/qqhgdkktu/cubic-matching/commit/acac5852d23edeb88c6795e098c9eca5e0114aec). The statements, indices, counts, diagram, table and references agree. The new numbering places the main bound at (1), the cut inequality at (2), the lifting inequality at (3) and the induction step at (4). The Lean modules, test code, inputs and numerical logs are unchanged.
+
+The two A4 PDFs were typeset independently of the Word files using Tectonic 0.17.0. Both PDFs and both LibreOffice previews have six pages each. All 24 pages were inspected. The checks included the boxed bound, page headers, page numbers, five external link targets and the author metadata for Mikita Aharodni. Each Word edition contains four numbered equations and two inline expressions in Office Math. The Russian Word preview used Liberation Serif for Times New Roman. Pagination and line breaks may vary by reader. The English PDF uses Latin Modern and the Russian PDF uses Times New Roman.
+
+[SHA-256 hashes](SHA256SUMS) identify the distributed manuscripts and their sources. The [build instructions](../manuscript/README.md) distinguish the PDF and Word production paths.

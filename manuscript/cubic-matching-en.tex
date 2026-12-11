@@ -1,0 +1,232 @@
+% Mikita Aharodni. Compile with Tectonic or XeLaTeX (two passes).
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[a4paper,margin=25mm,top=23mm,bottom=24mm,headheight=14pt]{geometry}
+\usepackage{xcolor,fancyhdr}
+\definecolor{inkblue}{HTML}{1B405B}
+\usepackage[unicode,colorlinks=true,urlcolor=inkblue,linkcolor=inkblue,citecolor=inkblue,
+  pdfauthor={Mikita Aharodni},pdftitle={Removable matchings in 3-connected cubic graphs},
+  pdfsubject={A lower bound for simultaneous edge deletion preserving 2-connectivity},
+  pdfkeywords={removable matchings, cubic graphs, 2-connected spanning subgraphs, Chu and Fujita, Problem 5.2, arXiv:2612.16664}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.42em plus 0.1em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancyhf{}
+\fancyhead[L]{\small\color{inkblue} Removable matchings in cubic graphs}
+\fancyhead[R]{\small Mikita Aharodni}
+\fancyfoot[C]{\small\thepage}
+\pagestyle{fancy}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\begin{document}
+\thispagestyle{plain}
+{\color{inkblue}\rule{\textwidth}{1pt}}\par
+\vspace{0.65em}
+{\raggedright\LARGE\bfseries Removable matchings in\\[0.1em] 3-connected cubic graphs\par}
+\vspace{0.35em}
+{\large A lower bound for simultaneous edge deletion preserving 2-connectivity\par}
+\vspace{1em}
+{\bfseries Mikita Aharodni}\par
+{\small\itshape 12 December 2026 \quad\textbullet\quad Research note for technical review}\par
+\vspace{0.8em}
+
+\textbf{Abstract.} Let $G$ be a simple 3-edge-connected cubic graph. For every nonempty set $S$ of its edges there is a matching $M$ contained in $S$ such that $G-M$ is 2-vertex-connected and $4|M|\geq |S|+1$. Taking $S=E(G)$ gives a lower bound of $\lceil(3n+2)/8\rceil$ on the size of a 2-removable matching. This answers Problem 5.2 of Chu and Fujita affirmatively. The proof uses induction on the number of vertices. At a three-edge cut each eligible edge is assigned to just one of the two capped graphs.\vspace{0.6em}
+
+\textbf{Theorem 1.} Every 3-vertex-connected cubic graph on $n$ vertices has a 2-removable matching $M$ satisfying
+\begin{equation}\label{eq:main}
+  \boxed{\,|M|\geq\left\lceil\frac{3n+2}{8}\right\rceil\,}.
+\end{equation}
+Thus $\varepsilon=1/24$ and $N=4$ suffice. Equivalently, $G$ has a 2-connected spanning subgraph with at most $\lfloor(9n-2)/8\rfloor$ edges. Indeed, $G$ has $3n/2$ edges, and the edges omitted by any such subgraph form a matching by the minimum degree condition. For comparison, Legault \cite{legault} proved an upper bound of $7n/6$ on the minimum size of a 2-edge-connected spanning subgraph in this class.
+
+The argument below proves a statement for arbitrary sets of eligible edges. This freedom is useful even in the unrestricted problem. After suppressing two vertices, we can exclude the newly created edges from the next matching. The complement then lifts simply by subdivision.
+
+\section{The problem and notation}
+
+All graphs are finite, simple and undirected. A matching $M$ is 2-removable if deleting its edges simultaneously leaves a 2-vertex-connected graph. Chu and Fujita \cite[Theorem 1.1]{chu} obtain $\lceil(n+2)/3\rceil$ in every 2-connected cubic graph, even if a prescribed edge is excluded from $M$. Their extremal examples of order at least 14 have a two-edge cut. Problem 5.2 of \cite{chu} asks whether a fixed positive multiple of $n$ can be added to $n/3$ under 3-connectivity, without prescribing an edge.
+
+In a connected graph of maximum degree three, a cut vertex leaves a component attached by a single edge. Thus, on at least three vertices, being connected and bridgeless is equivalent to being 2-vertex-connected. We shall use the former condition throughout. Every 3-vertex-connected graph is 3-edge-connected.
+
+\section{Marked edges and three-edge cuts}
+
+Let $G$ be a 3-edge-connected cubic graph on $n$ vertices. Mark the edges of a set $S$, put $s=|S|$ and write $\mu(G,S)$ for the maximum size of a 2-removable matching contained in $S$. For $S$ empty put $\mu=0$. Write $U=E(G)\setminus S$.
+
+\textbf{Theorem 2.} If $s>0$ then $4\mu\geq s+1$. If, in addition, $n\geq 6$ and $U$ is nonempty and can be partitioned into two matchings, one possibly empty, then $4\mu\geq s+2$.
+
+\textbf{Corollary.} Marking all edges gives Theorem 1. Its bound also holds when one prescribed edge $f$ must be avoided. For $n\geq 6$ take $U=\{f\}$. The stronger assertion gives $4\mu\geq (3n/2-1)+2$. In $K_4$ choose a perfect matching avoiding $f$.
+
+We prove the two assertions together. The stronger one is needed when a reduction removes five marked edges from consideration.
+
+\textbf{Lemma 3.} Suppose a cut of three edges separates two shores of at least two vertices each. Contract either shore to a cap vertex, discarding loops, to obtain two smaller graphs $G_1$ and $G_2$. There are markings on them such that
+\begin{equation}\label{eq:split}
+  s_1+s_2=s,\qquad \mu_1+\mu_2\leq\mu.
+\end{equation}
+Under the additional hypotheses of Theorem 2 both $s_1$ and $s_2$ are positive.
+
+\textit{Proof.} Each shore is connected, since every component needs at least three edges out. Each has odd order $r\geq 3$ by counting degrees. No two cut edges meet on one shore, as moving their common endpoint would produce a smaller cut. The capped graphs are consequently simple and cubic. They are 3-edge-connected because every cut lifts to $G$.
+
+A matching at a cap uses no cap edge (state 0) or one cap edge (state $i$, for $i=1,2,3$ in a common numbering). Each state is feasible, since deleting just one edge preserves bridgelessness and connectivity.
+
+A pair of 2-removable matchings in the same state can be joined, counting any selected cut edge once. Each complement stays connected after its cap is removed. At least two cut edges remain and each lies on a cycle through the two shores. Any cycle using a cap can be rerouted through the opposite shore. Thus all retained internal edges still lie on cycles, proving the claim about joining.
+
+In $G_1$ let $A_i$ be the maximum number of internal edges in a 2-removable matching in state $i$. Only marked internal edges are allowed. The prescribed cap edge is allowed in state $i\ne 0$. Restoration gives $A_i\leq A_0$.
+
+Retain all internal markings. For every marked cut edge $i$ mark its copy in $G_1$ if $A_i<A_0$, and its copy in $G_2$ if $A_i=A_0$. Leave both copies of each unmarked cut edge unmarked. This partitions the marks. In $G_1$ the optimum is $A_0$, since choosing a marked cap edge costs at least one internal edge.
+
+Take an optimum in $G_2$. If its state is 0, join it to an optimum of state 0 in $G_1$. If its state is $i\ne 0$, the rule gives $A_i=A_0$. Use a witness for $A_i$ on the first shore. Its cap edge represents the same original marked edge, already counted on the second shore. Thus \eqref{eq:split} holds in both cases.
+
+Finally, each shore has $3(r-1)/2$ internal edges. Two matchings cover at most $r-1$ of them because $r$ is odd. Hence both shores contain marked edges under the stronger hypothesis.\unskip\nobreak\hfill\penalty50\hskip1em\null\nobreak\hfill$\square$
+
+\section{Deleting one edge}
+
+Call a three-edge cut essential when neither shore is a singleton. If there is no such cut and $n\geq 8$, $G$ is triangle-free, since a triangle would define an essential cut.
+
+\newpage
+\textbf{Lemma 4.} Suppose that $n\geq 8$ and there is no essential three-edge cut. Let $uv$ be any marked edge. Delete $uv$ and suppress $u$ and $v$, replacing the two resulting paths $a\text{--}u\text{--}b$ and $c\text{--}v\text{--}d$ by the edges $ab$ and $cd$. The resulting graph $H$ is simple, cubic and 3-edge-connected. Leave the two new edges unmarked and keep the surviving marks. If $t$ marked edges meet $\{u,v\}$, then
+\begin{equation}\label{eq:lift}
+  s'=s-t,\qquad \mu\geq\mu'+1.
+\end{equation}
+Here primes refer to $H$ and its new marking.
+
+\begin{center}
+\begin{minipage}{0.94\linewidth}
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(256,63)
+  \linethickness{0.65pt}
+  \multiput(23,8)(65,0){2}{\line(0,1){46}}
+  \multiput(168,8)(65,0){2}{\line(0,1){46}}
+  \multiput(23,8)(0,46){2}{\makebox(0,0){$\bullet$}}
+  \multiput(88,8)(0,46){2}{\makebox(0,0){$\bullet$}}
+  \multiput(168,8)(0,46){2}{\makebox(0,0){$\bullet$}}
+  \multiput(233,8)(0,46){2}{\makebox(0,0){$\bullet$}}
+  \multiput(23,31)(65,0){2}{\makebox(0,0){\color{white}\rule[-2.8pt]{6pt}{5.6pt}}}
+  \multiput(23,31)(65,0){2}{\makebox(0,0){$\circ$}}
+  \multiput(28,31)(7,0){8}{\line(1,0){4}}
+  \put(128,31){\makebox(0,0){$\longrightarrow$}}
+  \multiput(15,54)(145,0){2}{\makebox(0,0){$a$}}
+  \multiput(15,8)(145,0){2}{\makebox(0,0){$b$}}
+  \multiput(96,54)(145,0){2}{\makebox(0,0){$c$}}
+  \multiput(96,8)(145,0){2}{\makebox(0,0){$d$}}
+  \put(15,31){\makebox(0,0){$u$}}
+  \put(96,31){\makebox(0,0){$v$}}
+\end{picture}\par
+\small Figure 1. The dashed edge $uv$ is deleted. The open vertices are suppressed. Both new edges on the right are unmarked.
+\end{minipage}
+\end{center}
+
+\textit{Proof.} The four external neighbours are distinct by triangle-freeness. The resulting cubic graph is loopless. In a cut of $H$ with at least two vertices on each side, put $u$ on the side of $a$ and $v$ on the side of $c$. The expanded cut in $G$ has at most one more crossing edge, namely $uv$. Since its size is at least four, the cut in $H$ has size at least three.
+
+Singleton cuts have size three. Parallel edges would give a cut of size at most two around their endpoints. Hence $H$ has the asserted properties. A matching using only marked edges in $H$ avoids both new edges. Adding $uv$ gives a matching in $G$ whose complement is obtained by subdividing those two edges in the complement in $H$. This proves \eqref{eq:lift}.\unskip\nobreak\hfill\penalty50\hskip1em\null\nobreak\hfill$\square$
+
+\section{Proof of Theorem 2}
+
+Induct on $n$, proving both bounds for all markings. The cut case follows from Lemma 3 and the first bound on the smaller graphs. Each nonempty marking contributes at least one to $4\mu-s$, and both are nonempty when two units are required. Assume henceforth that $G$ has no essential three-edge cut.
+
+\textbf{Small orders.} For $n=4$ or 6 the graph is $K_4$ or $K_{3,3}$. Indeed, at order six there is no triangle, so the three neighbours of a vertex form an independent set and both remaining vertices meet all three. Each graph partitions into three perfect matchings with Hamiltonian complements. Restricting them to $S$ gives $\mu\geq s/3$, hence $4\mu-s\geq 1$ by integrality. For the second assertion only $K_{3,3}$ occurs. Every vertex meets a mark, so $s\geq 3$. If $s\geq 4$, integrality gives $4\mu-s\geq 2$. At $s=3$ the marks form a perfect matching with a 6-cycle as complement.
+
+Now $n\geq 8$. Write $\Delta=4\mu-s$. Applying Lemma 4 gives
+\begin{equation}\label{eq:gain}
+  \Delta\geq\Delta'+4-t.
+\end{equation}
+\textbf{All edges marked.} Take any edge. Then $t=5$. In $H$ the only unmarked edges are the two disjoint new edges. It has at least six vertices and a nonempty marking. The second induction bound gives $\Delta'\geq 2$ and hence $\Delta\geq 1$.
+
+\textbf{Unmarked edges form a nonempty matching.} Choose a marked edge adjacent to an unmarked edge, which is possible by connectedness. Then $t\leq 4$. In $H$ the remaining unmarked edges and the two new ones are the union of two matchings. Every vertex thus meets a mark. Again $\Delta'\geq 2$, now giving $\Delta\geq 2$.
+
+\textbf{Unmarked edges are the union of two matchings but not a matching.} At a vertex meeting two unmarked edges, the third edge is marked. Choose it. Then $t\leq 3$ and $s\geq n/2\geq 4$, since every vertex meets a mark. Thus $s'>0$ and $\Delta'\geq 1$. Equation \eqref{eq:gain} gives $\Delta\geq 2$.
+
+\textbf{All other markings.} Choose a marked edge $uv$ adjacent to an unmarked edge. Then $t\leq 4$. If $s'>0$, the first induction bound and \eqref{eq:gain} give $\Delta\geq 1$. Otherwise $s\leq 4$. One marked edge suffices for $s\leq 3$. For $s=4$ the three other marks meet $u$ or $v$, at most two at either endpoint. Choose one at each endpoint. They are disjoint by triangle-freeness and can be deleted together. Otherwise a cut of size at most three would contain both, whereas every such cut is a vertex star. This proves Theorem 2.\unskip\nobreak\hfill\penalty50\hskip1em\null\nobreak\hfill$\square$
+
+\section{Limits of the coefficient}
+
+The Petersen graph attains equality in Theorem 1 at $n=10$. For an asymptotic upper bound we use Rosenfeld’s substitution \cite[proof of Theorem 1]{rosenfeld}, originally applied to 2-factors.
+
+\textbf{Proposition 5.} For every even $t\geq 4$ there is a 3-connected cubic graph on $10t$ vertices with maximum 2-removable matching size $4t$.
+
+\textit{Proof.} Start with the prism over a cycle of length $t$. Replace every vertex of one bipartition class by the Petersen graph $P$ minus a vertex 0, attaching the three exposed neighbours bijectively to the old neighbours. There are $t$ fragments and $t$ unchanged vertices.
+
+The prism and $P$ are 3-edge-connected. In the prism a cut splitting both cycles meets at least four cycle edges. Splitting one requires two cycle edges and a rung, and separating the cycles cuts all rungs. In $P$ a smaller shore has at most five vertices. By girth five, up to four vertices induce a forest and five induce at most five edges. The degree count gives at least three edges out.
+
+Joining two cubic 3-edge-connected graphs after removing a vertex from each preserves 3-edge-connectivity. A cut splitting both pieces uses at least two internal edges of each, by summing the two side boundaries in that capped piece. Otherwise the cut projects to one capped graph. This also gives 3-vertex-connectivity here. A separating pair would leave two components with three edges out of each and no edge between the separating vertices. Adding a separating vertex to a component it meets twice produces a cut of size at most two. A cut vertex is already excluded.
+
+Label $P$ by cycles 01234 and 57968 and spokes from $i$ to $i+5$. A Hamilton cycle would use two or four spokes. With two, their indices must be consecutive on both cycles, which is impossible. With four, rotate to omit spoke 0. The two edges at each of 0 and 5 on their respective cycles are now forced. The degree conditions force two disjoint cycles, 016940 and 572385.
+
+Thus $P$ has no 2-removable perfect matching. Given a 2-removable matching of the constructed graph, contract the vertices outside a fragment to recover $P$. Its retained edges still form a connected bridgeless graph. Indeed, each shore is connected because every component needs two of the at most three remaining cut edges, and contracting a connected shore preserves bridgelessness. At most one boundary edge was deleted, so the deleted edges still form a matching at the cap. The fragment and its boundary therefore account for at most four deleted edges. Each original edge is counted at exactly one fragment.
+
+Conversely, the matching $\{12,49,57,68\}$ in $P$ avoids the cap. Its complement consists of three internally disjoint paths between 0 and 3. Join these choices to the empty matching of the prism by the state-0 construction in Lemma 3. This attains $4t$.\unskip\nobreak\hfill\penalty50\hskip1em\null\nobreak\hfill$\square$
+
+Thus the supremum of the universal asymptotic coefficients lies in $[3/8,2/5]$. Equivalently, the supremum of the possible improvements $\varepsilon$ lies in $[1/24,1/15]$.
+
+\newpage
+\section{Computational checks and formal scope}
+
+We generated the connected simple cubic graphs through order 14 with nauty \cite{mckay}, filtered by deleting every vertex pair and tested all matchings by an articulation-point search on the complement. The resulting 419 graphs gave 1,223,798 matchings, of which 913,087 were 2-removable.
+
+\begin{center}
+\begin{minipage}{0.94\linewidth}
+\centering
+\begin{tabular*}{.78\linewidth}{@{\extracolsep{\fill}}rrl@{}}
+\toprule
+$n$ & Graphs & Maximum sizes \\
+\midrule
+ 4 & 1   & $2\times 1$ \\
+ 6 & 2   & $3\times 2$ \\
+ 8 & 4   & $4\times 4$ \\
+10 & 14  & $4\times 1,\quad5\times 13$ \\
+12 & 57  & $5\times 1,\quad6\times 56$ \\
+14 & 341 & $6\times 4,\quad7\times 337$ \\
+\bottomrule
+\end{tabular*}\par
+\small Table 1. Distribution of maximum sizes. Each entry $m\times k$ denotes $k$ graphs with maximum $m$.
+\end{minipage}
+\end{center}
+
+An independent C++ enumeration, using the same graph lists, tested all 730,546,845 nonempty markings through order 14. Of these, 149,087,816 met the additional hypotheses of Theorem 2. Neither inequality failed. No computation is used in the proof.
+
+\textbf{Verification note.} Lean 4 checks the four-state assignment, local cut inequalities, induction on reduction data and final constants. The premise of \texttt{Kernel.problem52} is a derivation. Constructing it from an arbitrary graph, including existence and lifting of the reductions, is proved on paper. This preprint was prepared with AI assistance and has not undergone journal peer review.
+
+{\small\url{https://github.com/qqhgdkktu/cubic-matching}}
+
+\begin{thebibliography}{4}
+\bibitem{chu} H.~Chu and S.~Fujita.
+\emph{Removable matchings in cubic graphs}. Preprint, 10 December 2026.
+Theorem~1.1 and Problem~5.2, pp.~2, 13.
+\href{https://arxiv.org/pdf/2612.16664v1\#page=13}{arXiv:2612.16664v1}.
+\bibitem{legault} P.~Legault.
+\emph{An upper bound of $7n/6$ for the minimum size 2EC on cubic 3-edge connected graphs}.
+Preprint, 2017. \href{https://arxiv.org/abs/1706.01609}{arXiv:1706.01609}.
+\bibitem{rosenfeld} M.~Rosenfeld.
+The number of cycles in 2-factors of cubic graphs.
+\emph{Discrete Mathematics} \textbf{84} (1990), 285--294.
+\href{https://doi.org/10.1016/0012-365X(90)90133-3}{doi:10.1016/0012-365X(90)90133-3}.
+\bibitem{mckay} B.~D.~McKay and A.~Piperno.
+Practical graph isomorphism, II.
+\emph{Journal of Symbolic Computation} \textbf{60} (2014), 94--112.
+\href{https://doi.org/10.1016/j.jsc.2013.09.003}{doi:10.1016/j.jsc.2013.09.003}.
+\end{thebibliography}
+
+\newpage
+\section*{Reproduction}
+
+The public repository contains the English and Russian texts, editable Word versions, the Lean sources and a fixed graph6 census. The commands below use Lean 4.36.0, Python 3.10 or later and a C++20 compiler. Run them from the repository root.
+
+{\small
+\begin{verbatim}
+lean/check.sh
+python3 tests/check.py
+python3 tests/binary.py
+c++ -std=c++20 -O3 tests/independent.cpp -o /tmp/cubic-check
+/tmp/cubic-check tests/fixtures
+\end{verbatim}
+}
+
+The first command compiles each Lean module from source in a temporary directory, treats warnings as errors and prints the dependencies of the named theorems. The second enumerates the matchings and independently checks one optimum per graph by deleting each vertex. The third checks the marked-edge inequalities, cap assignments and single-edge reductions. For the local steps the Python test uses all 476,203 nonempty markings through order 10 and eight deterministic markings per graph at orders 12 and 14. It checks all 2,187 single-edge reductions of Lemma 4 in the census and 1,648,853 individual lifts.
+
+The C++ program generates matchings in increasing edge order and deletes each vertex in turn from every complement. For each $S$ it computes $\mu$ directly through order 10. For larger orders an infeasible $S$ receives the largest value among its one-edge deletions. The program recognises the second hypothesis by forming unions of arbitrary pairs of matchings.
+
+The full outputs are in the verification directory. Instructions for regenerating the census are in \texttt{tests/fixtures/README.md}.
+
+\end{document}
