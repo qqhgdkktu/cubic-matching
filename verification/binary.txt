@@ -1,0 +1,14 @@
+ n graphs   supports     strong   coverage
+ 4      1         63          0   all nonempty supports
+ 6      2       1022        505   all nonempty supports
+ 8      4      16380       6524   all nonempty supports
+10     14     458738     145311   all nonempty supports
+12     57        456        172   selected supports
+14    341       2728       1023   selected supports
+exhaustive oriented splits: 1205204
+single-edge reductions: 2187
+individual lifts: 1648853
+exhaustive positive steps: 1277952
+sampled oriented splits: 11456
+sampled positive steps: 8658
+All binary checks passed.

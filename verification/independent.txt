@@ -1,0 +1,13 @@
+Petersen internal maxima by cap state 4 3 3 3
+n rows graphs atoms cuts matchings removable markings strong min_gap min_strong_gap optimum:count
+4 1 1 1 0 10 10 63 0 1 - 2:1
+6 2 2 1 1 66 62 1022 505 1 2 3:2
+8 5 4 2 3 420 363 16380 6524 1 2 4:4
+10 19 14 5 18 4660 3796 458738 145311 1 2 4:1 5:13
+12 85 57 18 89 60594 47051 14942151 3790445 1 3 5:1 6:56
+14 509 341 84 627 1158048 861805 715128491 145145031 1 2 6:4 7:337
+Totals for 419 graphs
+Matchings 1223798
+2-removable 913087
+Nonempty markings 730546845
+Markings satisfying the second hypothesis 149087816

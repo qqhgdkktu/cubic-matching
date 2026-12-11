@@ -1,0 +1,23 @@
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+'Cut.partition' depends on axioms: [propext, Quot.sound]
+'Cut.transfer' depends on axioms: [propext, Quot.sound]
+'Cut.shore' depends on axioms: [propext, Quot.sound]
+'Cut.bothPieces' depends on axioms: [propext, Quot.sound]
+'Cut.cubicJoin' depends on axioms: [propext, Quot.sound]
+'Reduction.reduced' depends on axioms: [propext, Quot.sound]
+'Reduction.expand' depends on axioms: [propext, Quot.sound]
+'Reduction.internal' depends on axioms: [propext, Quot.sound]
+'Reduction.four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kernel.avoidOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kernel.interior' depends on axioms: [propext, Quot.sound]
+'Kernel.splitStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kernel.moveStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kernel.marked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kernel.problem52' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kernel.marked {p : Kernel.State} (d : Kernel.Derivation p) : Kernel.Bound p
+Kernel.problem52 (n m edges : Nat) (hn : 4 ≤ n) (degree : 2 * edges = 3 * n)
+  (d : Kernel.Derivation { n := n, s := edges, m := m, u := Kernel.Unmarked.none }) :
+  3 * n + 2 ≤ 8 * m ∧ 8 * (edges - m) + 2 ≤ 9 * n
+Kernel.avoidOne (n m edges : Nat) (hn : 6 ≤ n) (degree : 2 * edges = 3 * n)
+  (d : Kernel.Derivation { n := n, s := edges - 1, m := m, u := Kernel.Unmarked.one }) : 3 * n + 2 ≤ 8 * m
+'Examples.wagner' depends on axioms: [propext]
