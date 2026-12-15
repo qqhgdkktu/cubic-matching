@@ -15,9 +15,23 @@ In the earlier verification of the short proof, a numerical example was correcte
 
 The unit-cost cut relaxation in Section 7 was checked separately. Summing singleton constraints counts each edge twice. The assignment of two thirds on every edge uses only 3-edge-connectivity. The extremal family has integral optimum $11t$ and fractional optimum $10t$. This statement uses neither arbitrary costs nor a prescribed-edge constraint.
 
+## Exact values and classification
+
+Separate internal reviews reconstructed the construction in Section 8, the argument for the exceptional order and the necessity and sufficiency proof of Theorem 11. The following points were checked in particular.
+
+* The two outer shifts of the bipartite base form two cycles when the class size is even. All edges of the middle shift then cross between these cycles. The orders requiring separate treatment are 4, 10, 12 and 20.
+* For the graph obtained from $K_4$ by replacing two vertices, deleting the edge between the fragments would count it in both projections. Nine deletions therefore force the edge between the two unchanged vertices and four internal deletions in each fragment. There are twelve choices per fragment.
+* In Lemma 10, equality in (12) leaves no extra locally isolated edge. A loss at both ends of an internal isolated edge would give a four-cycle in the original graph. The exceptional empty $K_4$ of Figure 2 would instead create an extra locally isolated edge at the cap. This leaves three crossing isolated edges, so at least three degree-two vertices are discarded at every split.
+* The shortest-cycle argument treats girth five separately. Along the chosen path a retained end keeps the rest of the marked path. The eventual marked cycle forces zero splits. The count of the remaining vertices then gives a cut of size at most one unless the original atom is the Petersen graph.
+* Every original edge has exactly one marked copy along a path in the tree of pieces. Merging adjacent empty pieces leaves bipartite pieces, each with a whole colour class assigned to joins. Conversely every final edge projects to exactly one Petersen piece. The order is ten times the number of these pieces. Two such pieces are impossible, proving the order-20 lower bound without a census.
+
+The argument concerns literal equality $5\mu(G)=2n$. A graph attaining the rounded estimate may fail the residue test in Proposition 9. The order-22 control below illustrates this distinction.
+
 ## Formal verification
 
-[Lean 4.36.0](../lean-toolchain) compiled the five modules with warnings treated as errors. A separate clean build reproduced the [type and axiom output](lean.txt). The principal sharp results depend only on `propext`, `Classical.choice` and `Quot.sound`. See the [formal scope](../lean/README.md) for all graph inputs that the numerical induction assumes. The [worked example](sharp-example.txt) checks the two suppressions and both tables used by `Sharp.Examples.petersenData`.
+[Lean 4.36.0](../lean-toolchain) compiled the six modules with warnings treated as errors. A separate clean build reproduced the [type and axiom output](lean.txt). The principal sharp results depend only on `propext`, `Classical.choice` and `Quot.sound`. See the [formal scope](../lean/README.md) for all graph inputs that the numerical induction assumes. The [worked example](sharp-example.txt) checks the two suppressions and both tables used by `Sharp.Examples.petersenData`.
+
+[Equality.lean](../lean/Equality.lean) checks ten implications under explicit hypotheses in Sections 8 and 9. In particular, `pathStep` assumes the step inequality, `noSplits` assumes the marked cycle count, and `excludeTwenty` assumes the restriction on the number of Petersen pieces. The classification is a paper proof.
 
 ## Finite checks
 
@@ -44,6 +58,12 @@ The [Python census](census.txt) and [transition tests](binary.txt) also cover 2,
 
 The [extended census](two-fifths.txt) takes all edges as eligible in each ordinary input graph. There are 6,339,157 eligible inputs out of 7,875,918 through order 22. Order 22 relies on the House of Graphs list. Tests at larger orders cover selected snarks and substitutions only. A second run of the extended test with checksum-verified inputs reproduced the entire log byte for byte. The histogram totals, four expanded examples and all 231 pairs for the order-22 minimizer were checked separately. See [the methods and data sources](../tests/two_fifths/README.md). No finite check is used as a premise of the general proof.
 
+## Order-20 census and examples
+
+The canonical lists from nauty 2.8.9 and House of Graphs agreed on 510,489 distinct connected cubic graphs. Of these, 396,150 were 3-connected. A direct search for size-nine matchings, a search by protected edge and a cycle-space computation found the same exceptional graph and edge. On the 848 non-Hamiltonian eligible graphs, the cycle-space program counted 252,352 distinct size-nine edge sets. The other 395,302 eligible graphs are Hamiltonian. For just one isomorphism class the intersection of all size-nine solutions is nonempty. The claim of uniqueness is computational.
+
+The three labellings of the exceptional graph have the same canonical form. In each, a direct list of 144 solutions agrees in count and intersection with the product of the twelve choices in each Petersen fragment. The stored order-20 witness is checked against the first of those labellings, including the edge to retain and the eight-edge solution. A second check of all 49 examples uses cycle signatures and cut bounds. The tree examples include adjacent assignments and the case where every vertex of a central Petersen piece is assigned. A repeat run with the two verified input files reproduced the [log](pointwise.txt) byte for byte. See the [algorithms and commands](../tests/pointwise/README.md).
+
 ## Manuscripts
 
-Both A4 PDFs were typeset from LaTeX with Tectonic, independently of the Word editions. The PDFs and the LibreOffice previews have 11 pages in English and 12 in Russian. Their pagination can vary with the installed fonts. The Russian preview used Liberation Serif for Times New Roman. Both Word documents include the nine numbered displays as editable Office Math, two diagrams and seven references. The title, headers, equation numbers, author metadata, principal counts and eight external link targets were compared. See [build instructions](../manuscript/README.md) and [SHA-256 hashes](SHA256SUMS).
+Both A4 PDFs were typeset from LaTeX with Tectonic, independently of the Word editions. The PDFs and the LibreOffice previews have 15 pages in English and 16 in Russian. Their pagination can vary with the installed fonts. The Russian preview used Liberation Serif for Times New Roman. Both Word documents include the twelve numbered displays as editable Office Math, two diagrams and seven references. The title, headers, equation numbers, author metadata, principal counts and eight external link targets were compared. See [build instructions](../manuscript/README.md) and [SHA-256 hashes](SHA256SUMS).

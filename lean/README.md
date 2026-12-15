@@ -1,6 +1,6 @@
 # Formal scope of the marked-edge proof
 
-Run `lean/check.sh` from the repository root with [Lean 4.36.0](../lean-toolchain). It compiles all five modules in a fresh temporary directory with warnings treated as errors. No mathlib checkout or network access is required once the compiler is installed. See the [types and axiom audit](../verification/lean.txt).
+Run `lean/check.sh` from the repository root with [Lean 4.36.0](../lean-toolchain). It compiles all six modules in a fresh temporary directory with warnings treated as errors. No mathlib checkout or network access is required once the compiler is installed. See the [types and axiom audit](../verification/lean.txt).
 
 ## The sharp result
 
@@ -30,6 +30,17 @@ Sharp.avoidOne (n m edges : Nat) (degree : 2 * edges = 3 * n)
 | `Sharp.marked`, `mixedSurplus` | $4s\le15m$, with a surplus of at least three if $s$ is nonzero modulo three |
 
 The graph proof supplies the small-order classification, the choice and lifting of suppressions, the cut tables and gluing, the chain decomposition, bounds on individual losses, disjoint charged positions and eligibility of the mixed end labels and the unused positions. If there is a single mixed atom, both end labels can refer to it. One unused cap can represent a mixed atom after discarding empty end parts. The existence of these data, graph-level optimality, and the constructions of Propositions 6 and 7 remain paper arguments.
+
+## Equality and the exact guarantee at each order
+
+[Equality.lean](Equality.lean) records ten arithmetic consequences in the namespace `EqualityAudit`. The [audit](../verification/lean.txt) prints the definition of `CutTarget` as well as the theorem signatures and axioms.
+
+* `order`, `splitResidues` and `incompatibleEnds` check divisibility, the cut residues in Proposition 9 given the two derivations, and the surplus obstruction to two mixed ends.
+* `roundExact`, `cover` and `pointwise` check the order decomposition, the four small orders treated separately, and the rounding given lower and upper estimates.
+* `tightBudget`, `pathStep` and `noSplits` check the allocation of half units in (12), the update of the number of degree-two vertices and the final bound on the number of splits. Each step inequality and the cycle in Lemma 10 are inputs.
+* `excludeTwenty` assumes both $n=10t$ and the tree constraint $t=1$ or $t\ge3$. It checks the resulting exclusion of order 20.
+
+The construction of the path, the equality cases in the charge assignment, the Petersen characterization and the tree decomposition are graph arguments in Section 9. The [finite checks](../tests/pointwise/README.md) are separate from the Lean development.
 
 ## A worked numerical certificate
 

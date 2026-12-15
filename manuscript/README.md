@@ -24,7 +24,7 @@ Use Python 3.10 or later, python-docx, lxml and Pillow. For the English edition,
 python3 manuscript/build.py /tmp/cubic-paper/word
 ```
 
-The builder reads a paragraph per line, with directives for headings, equations, the diagrams, the table and the bibliography. The nine numbered displays are editable Office Math objects. The English file embeds [Latin Modern Roman](https://ctan.org/pkg/lm) by Bogusław Jackowski and Janusz Marian Nowacki. The Russian file requests Times New Roman.
+The builder reads a paragraph per line, with directives for headings, equations, the diagrams, the table and the bibliography. The twelve numbered displays are editable Office Math objects. The English file embeds [Latin Modern Roman](https://ctan.org/pkg/lm) by Bogusław Jackowski and Janusz Marian Nowacki. The Russian file requests Times New Roman.
 
 To inspect the Word layout with LibreOffice, use a separate output directory. Word processors may substitute fonts and move page breaks.
 

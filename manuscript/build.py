@@ -208,7 +208,7 @@ def configure(doc, ru, short, author):
         'Footer': (11, 13.55, 0, 0),
         'Header': (10, 12, 0, 0),
         'Caption': (10, 12.5, 2, 6),
-        'Reference': (10.5, 13.55, 0, 6),
+        'Reference': (10.5, 12.5, 0, 3) if ru else (10.5, 13.55, 0, 6),
         'Command': (9.5, 12, 0, 0),
         'Equation': (11, 16, 3, 7),
     }
@@ -265,11 +265,11 @@ def math_text(node, text, italic=False):
 
 
 def math_tokens(node, text):
-    for token in re.findall(r'mod|[sμq][₀₁₂ᵢ]|[a-zA-Zμ]|\s{2,}|.', text):
+    for token in re.findall(r'mod|[sμqAc∑][₀₁₂ᵢ]|[a-zA-Zμ]|\s{2,}|.', text):
         if token[-1] in '₀₁₂ᵢ':
             sub = elem('m:sSub')
             main, index = elem('m:e'), elem('m:sub')
-            math_text(main, token[0], True)
+            math_text(main, token[0], token[0] != '∑')
             math_text(index, token[1].translate(str.maketrans('₀₁₂ᵢ', '012i')), token[1] == 'ᵢ')
             sub.extend([main, index])
             node.append(sub)
@@ -345,6 +345,8 @@ def equation(doc, source):
         t.rows[0]._tr.get_or_add_trPr().append(elem('w:cantSplit'))
     else:
         p = doc.add_paragraph(style='Equation')
+        if label == '10':
+            p.paragraph_format.line_spacing = 1.15
         tabs = p.paragraph_format.tab_stops
         tabs.add_tab_stop(Mm(80), Tab.CENTER)
         tabs.add_tab_stop(Mm(160), Tab.RIGHT)
@@ -366,8 +368,8 @@ def crossref(p, text, name):
 def inline(p, text):
     """Apply emphasis, subscripts and cross-references without rasterising prose."""
     tokens = re.compile(
-        r'(\[[1-7](?:, [^\]]+)?\]|\([1-9]\)|(?:₃,₃|[₀₁₂₃₄ᵢₛ]+)|'
-        r'(?<![A-Za-z/])(?:[a-zA-ZμΔε]|uv|ab|cd|xy|cz|wb|ba)(?![a-zA-Z/])|[⌊⌋⌈⌉□∖⊆≤≥≠−∅≡])')
+        r'(\[[1-7](?:, [^\]]+)?\]|\((?:[1-9]|1[0-2])\)|(?:₃,₃|[₀₁₂₃₄ᵢₛ₋₊]+)|'
+        r'(?<![A-Za-z/])(?:[a-zA-ZμΔε]|uv|ab|cd|xy|cz|wb|ba|uz|ar|vw|st|vr|rw)(?![a-zA-Z/])|[⌊⌋⌈⌉□∖⊆≤≥≠−∅≡²])')
     # Cardinalities form one object, so a line cannot wrap after an opening bar.
     pieces = re.split(r'(4\|S\|/15|s = \|S\||\|U\|)', text)
     if len(pieces) > 1:
@@ -393,13 +395,13 @@ def inline(p, text):
                 continue
             if re.fullmatch(r'\[[1-7](?:, [^\]]+)?\]', part):
                 crossref(p, part, 'Ref' + part[1])
-            elif re.fullmatch(r'\([1-9]\)', part):
-                crossref(p, part, 'Eq' + part[1])
-            elif re.fullmatch(r'(?:₃,₃|[₀₁₂₃₄ᵢₛ]+)', part):
-                r = p.add_run(part.translate(str.maketrans('₀₁₂₃₄ᵢₛ', '01234iS')))
+            elif re.fullmatch(r'\((?:[1-9]|1[0-2])\)', part):
+                crossref(p, part, 'Eq' + part[1:-1])
+            elif re.fullmatch(r'(?:₃,₃|[₀₁₂₃₄ᵢₛ₋₊]+)', part):
+                r = p.add_run(part.translate(str.maketrans('₀₁₂₃₄ᵢₛ₋₊', '01234iS−+')))
                 r.font.subscript = True
                 r.italic = 'ᵢ' in part or 'ₛ' in part
-            elif part in ('⌊','⌋','⌈','⌉','□','∖','⊆','≤','≥','≠','−','∅','≡'):
+            elif part in ('⌊','⌋','⌈','⌉','□','∖','⊆','≤','≥','≠','−','∅','≡','²'):
                 p.add_run(part).font.name = 'STIX Two Math'
             else:
                 r = p.add_run(part)
@@ -433,9 +435,9 @@ def write(out, lang):
         if line.startswith('## '):
             reproduction = line[3:] in ('Reproduction', 'Воспроизведение')
             p = doc.add_paragraph(style='Heading 1')
-            if line[3:] in ('References', 'Воспроизведение'):
+            if line[3:] == 'References':
                 p.paragraph_format.page_break_before = True
-            p.paragraph_format.tab_stops.add_tab_stop(Mm(8))
+            p.paragraph_format.tab_stops.add_tab_stop(Mm(10))
             p.add_run(re.sub(r'^(\d+) +', r'\1\t', line[3:]))
         elif line.startswith('~ '):
             p = doc.add_paragraph(style='Caption')
@@ -465,7 +467,7 @@ def write(out, lang):
         elif line == '! References':
             for j, (title, link, url) in enumerate(REFS, 1):
                 p = doc.add_paragraph(style='Reference')
-                bookmark(p, 'Ref' + str(j), 10 + j)
+                bookmark(p, 'Ref' + str(j), 100 + j)
                 p.paragraph_format.left_indent = Mm(8)
                 p.paragraph_format.first_line_indent = Mm(-8)
                 p.paragraph_format.tab_stops.add_tab_stop(Mm(8))

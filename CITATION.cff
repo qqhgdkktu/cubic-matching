@@ -5,7 +5,7 @@ authors:
   - family-names: Aharodni
     given-names: Mikita
 date-released: 2026-12-15
-version: "2026-12-15"
+version: "2026-12-15.2"
 repository-code: "https://github.com/qqhgdkktu/cubic-matching"
 keywords:
   - cubic graphs
@@ -16,6 +16,8 @@ keywords:
   - three-edge cuts
   - Chu–Fujita Problem 5.2
   - 2ECSS
+  - Petersen graph
+  - extremal graph theory
 preferred-citation:
   type: unpublished
   status: preprint
@@ -26,4 +28,4 @@ preferred-citation:
   year: 2026
   month: 12
   url: "https://github.com/qqhgdkktu/cubic-matching/blob/main/paper/cubic-matching-en.pdf"
-  notes: "Research note for technical review, 12 December 2026, revised 15 December 2026. Sharp 2n/5 bound."
+  notes: "Research note for technical review, 12 December 2026, revised 15 December 2026. Sharp 2n/5 bound, exact guarantees at each order and classification of equality."

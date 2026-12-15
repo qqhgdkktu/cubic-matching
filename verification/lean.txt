@@ -66,3 +66,38 @@ Sharp.Examples.petersenData : Sharp.Derivation 15 4
 'Sharp.avoidOne' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Sharp.Examples.k4Restricted' depends on axioms: [propext]
 'Sharp.Examples.petersenData' depends on axioms: [propext, Quot.sound]
+def EqualityAudit.CutTarget : Prop :=
+∀ (a b k s₁ s₂ m₁ m₂ : Nat),
+  k ≤ 3 →
+    2 * s₁ + 3 = 3 * a + 2 * k →
+      2 * s₂ + 2 * k = 3 * b + 3 →
+        Sharp.Derivation s₁ m₁ →
+          Sharp.Derivation s₂ m₂ →
+            15 * (m₁ + m₂) = 4 * (s₁ + s₂) → k = 0 ∧ a % 10 = 1 ∧ b % 10 = 9 ∨ k = 3 ∧ a % 10 = 9 ∧ b % 10 = 1
+EqualityAudit.order (n m : Nat) (even : n % 2 = 0) (tight : 5 * m = 2 * n) : n % 10 = 0
+EqualityAudit.splitResidues : CutTarget
+EqualityAudit.incompatibleEnds (s m s₁ m₁ s₂ m₂ s₀ m₀ : Nat) (marks : s = s₁ + s₂ + s₀ + 5)
+  (lift : m₁ + m₂ + m₀ + 1 ≤ m) (left : 4 * s₁ + 3 ≤ 15 * m₁) (right : 4 * s₂ + 3 ≤ 15 * m₂)
+  (middle : 4 * s₀ ≤ 15 * m₀) : 4 * s < 15 * m
+EqualityAudit.roundExact (q k : Nat) (hk : k < 5) : (2 * (10 * q + 2 * k) + 4) / 5 = 4 * q + k
+EqualityAudit.cover (n : Nat) (hn : 4 ≤ n) (he : n % 2 = 0) :
+  n = 4 ∨ n = 10 ∨ n = 12 ∨ n = 20 ∨ ∃ q k, n = 10 * q + 2 * k ∧ k < 5 ∧ 3 ≤ q + k ∧ (2 * n + 4) / 5 = 4 * q + k
+EqualityAudit.pointwise (n m q k : Nat) (order_eq : n = 10 * q + 2 * k) (hk : k < 5) (lower : 2 * n ≤ 5 * m)
+  (projection : m ≤ 4 * q + k) : m = (2 * n + 4) / 5
+EqualityAudit.tightBudget (left right middle extra : Nat) (l : 3 ≤ left) (r : 3 ≤ right)
+  (total : left + right + middle + extra = 6) : left = 3 ∧ right = 3 ∧ middle = 0 ∧ extra = 0
+EqualityAudit.pathStep (b b' j k lost : Nat) (bound : b + 3 * k ≤ 2 * j + 2) (step : b' + 3 * lost ≤ b + 2) :
+  b' + 3 * (k + lost) ≤ 2 * (j + 1) + 2
+EqualityAudit.noSplits (g m k b : Nat) (length : 2 * m ≤ g - 1) (girth : 5 ≤ g) (cycle : g ≤ b)
+  (path : b + 3 * k ≤ 2 * m + 2) : k = 0 ∧ b ≤ g + 1
+EqualityAudit.excludeTwenty (n t : Nat) (order_eq : n = 10 * t) (tree : t = 1 ∨ 3 ≤ t) : n ≠ 20
+'EqualityAudit.order' depends on axioms: [propext, Quot.sound]
+'EqualityAudit.splitResidues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EqualityAudit.incompatibleEnds' depends on axioms: [propext, Quot.sound]
+'EqualityAudit.roundExact' depends on axioms: [propext, Quot.sound]
+'EqualityAudit.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EqualityAudit.pointwise' depends on axioms: [propext, Quot.sound]
+'EqualityAudit.tightBudget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EqualityAudit.pathStep' depends on axioms: [propext, Quot.sound]
+'EqualityAudit.noSplits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EqualityAudit.excludeTwenty' depends on axioms: [propext, Quot.sound]

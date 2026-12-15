@@ -1,0 +1,52 @@
+20.g6: OK
+house20.g6: OK
+Order 20: 510489 distinct canonical rows in each list, identical lists.
+S????A?O@_D?BAD@BOF??OW?Ao?M?CA_? theta=144 forced=1 6,18 [mask=33554432]
+rows=510489 triconnected=396150 Hamiltonian=395302 nine=848 below=0 exceptional=1 forced-pairs=1 total-thetas-on-nonHamiltonian=252352
+unavoidable row=SsP@PGXC?G_O?C?A??_?G??g?AO?BG?Ao edge=9,10
+input=510489 eligible=396150 ten=395302 nine=848 forced_edges_for_size_9=1
+common edge(s): S????A?O@_D?BAD@BOF??OW?Ao?M?CA_? mask=33554432 count=144
+n=20 rows=510489 eligible=396150 no_feasible_9=0 nonempty_intersection=1 forced_edges=1
+49 graphs, even orders 4..100, checked cubicity, all vertex pairs, matching and all single-vertex deletions after removing the matching.
+n:matching 4:2 6:3 8:4 10:4 12:5 14:6 16:7 18:8 20:9 22:9 24:10 26:11 28:12 30:12 32:13 34:14 36:15 38:16 40:16 42:17
+Petersen: internal 4-sets feasible at cap 0 = 12. Product = 144
+order 20, mu=9, 144 feasible sets of size 9, intersection=(0, 1), optimum avoiding this edge=8, cuts={(9, 11): 2}
+order 20, mu=9, 144 feasible sets of size 9, intersection=(6, 18), optimum avoiding this edge=8, cuts={(9, 11): 2}
+order 20, mu=9, 144 feasible sets of size 9, intersection=(9, 10), optimum avoiding this edge=8, cuts={(9, 11): 2}
+One canonical graph for the three order-20 descriptions
+Ss???SEAGI@_?_??G?i?oG?OO@@?CG_CO
+exact    n= 10 witness= 4 cut_sizes={} residues_pass=True
+exact    n= 30 witness=12 cut_sizes={(9, 21): 3} residues_pass=True
+exact    n= 40 witness=16 cut_sizes={(9, 31): 4} residues_pass=True
+exact    n= 50 witness=20 cut_sizes={(9, 41): 5, (21, 29): 1} residues_pass=True
+exact    n= 60 witness=24 cut_sizes={(9, 51): 6, (29, 31): 1} residues_pass=True
+exact    n= 70 witness=28 cut_sizes={(9, 61): 7, (21, 49): 1, (29, 41): 1} residues_pass=True
+exact    n= 80 witness=32 cut_sizes={(9, 71): 8, (29, 51): 1, (31, 49): 1} residues_pass=True
+exact    n= 90 witness=36 cut_sizes={(9, 81): 9, (21, 69): 1, (29, 61): 2} residues_pass=True
+exact    n=100 witness=40 cut_sizes={(9, 91): 10, (29, 71): 2, (49, 51): 1} residues_pass=True
+prism    n=  6 witness= 3 cut_sizes={(3, 3): 1} residues_pass=False
+prism    n= 20 witness=10 cut_sizes={} residues_pass=True
+rounded  n= 22 witness= 9 cut_sizes={(9, 13): 2} residues_pass=False
+Independent checks of the 49 witnesses and the 144 pairs in each labelling passed.
+Theorem 11: 45 central port pairs at n=50 and all ten ports at n=210. Connectivity and witnesses verified.
+Three controls
+n=6 base=6 q=0 input=1 3-connected=1 mu:count 3:1
+n=20 base=20 q=0 input=1 3-connected=1 mu:count 10:1
+n=22 base=22 q=0 input=1 3-connected=1 mu:count 9:1
+  minimum-example base=UsGGGd?A?H?U?UG???G?@O?CO???A??@G??U??Ao Q=
+One constructed example per order, exact search
+n=4 base=4 q=0 input=1 3-connected=1 mu:count 2:1
+n=6 base=6 q=0 input=1 3-connected=1 mu:count 3:1
+n=8 base=8 q=0 input=1 3-connected=1 mu:count 4:1
+n=10 base=10 q=0 input=1 3-connected=1 mu:count 4:1
+n=12 base=12 q=0 input=1 3-connected=1 mu:count 5:1
+n=14 base=14 q=0 input=1 3-connected=1 mu:count 6:1
+n=16 base=16 q=0 input=1 3-connected=1 mu:count 7:1
+n=18 base=18 q=0 input=1 3-connected=1 mu:count 8:1
+n=20 base=20 q=0 input=1 3-connected=1 mu:count 9:1
+n=22 base=22 q=0 input=1 3-connected=1 mu:count 9:1
+n=24 base=24 q=0 input=1 3-connected=1 mu:count 10:1
+n=26 base=26 q=0 input=1 3-connected=1 mu:count 11:1
+n=28 base=28 q=0 input=1 3-connected=1 mu:count 12:1
+n=30 base=30 q=0 input=1 3-connected=1 mu:count 12:1
+n=32 base=32 q=0 input=1 3-connected=1 mu:count 13:1
