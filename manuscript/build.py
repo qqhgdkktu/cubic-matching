@@ -37,6 +37,12 @@ REFS = [
      'doi:10.1016/0012-365X(90)90133-3', 'https://doi.org/10.1016/0012-365X(90)90133-3'),
     ('B. D. McKay and A. Piperno. Practical graph isomorphism, II. Journal of Symbolic Computation 60 (2014), 94–112. ',
      'doi:10.1016/j.jsc.2013.09.003', 'https://doi.org/10.1016/j.jsc.2013.09.003'),
+    ('F. Barahona and A. R. Mahjoub. On two-connected subgraph polytopes. Discrete Mathematics 147 (1995), 19–34. ',
+     'doi:10.1016/0012-365X(94)00255-H', 'https://doi.org/10.1016/0012-365X(94)00255-H'),
+    ('S. Boyd, S. Iwata and K. Takazawa. Finding 2-factors closer to TSP tours in cubic graphs. SIAM Journal on Discrete Mathematics 27 (2013), 918–939. ',
+     'doi:10.1137/110843514', 'https://doi.org/10.1137/110843514'),
+    ('House of Graphs. Cubic graphs. Accessed 15 December 2026. ',
+     'https://houseofgraphs.org/Cubic', 'https://houseofgraphs.org/Cubic'),
 ]
 
 
@@ -80,6 +86,25 @@ def diagram():
         d.line((x,200,x+23,200), fill='black',width=5)
     d.line((752,200,928,200), fill='black', width=5)
     d.line([(894,174),(932,200),(894,226)], fill='black',width=5)
+    buf = BytesIO()
+    im.save(buf, format='PNG')
+    buf.seek(0)
+    return buf
+
+
+def empty_atom():
+    """The unmarked K4 after both caps have been formed (Figure 2)."""
+    im = Image.new('RGB', (1520, 648), 'white')
+    d = ImageDraw.Draw(im)
+    arc = [(120 + 1280*i/240, 432 - 1504*i*(240-i)/240**2)
+           for i in range(241)]
+    d.line(arc, fill='black', width=5)
+    for x in (120, 1400):
+        d.line([(760, 272), (x, 432), (760, 592)], fill='black', width=5)
+        d.ellipse((x-20, 412, x+20, 452), outline='black', fill='white', width=5)
+    d.line((760, 272, 760, 592), fill='#' + BLUE, width=11)
+    for y in (272, 592):
+        d.ellipse((744, y-16, 776, y+16), fill='black')
     buf = BytesIO()
     im.save(buf, format='PNG')
     buf.seek(0)
@@ -240,12 +265,12 @@ def math_text(node, text, italic=False):
 
 
 def math_tokens(node, text):
-    for token in re.findall(r'[sμ][₁₂]|[a-zA-Zμ]|\s{2,}|.', text):
-        if token[-1] in '₁₂':
+    for token in re.findall(r'mod|[sμq][₀₁₂ᵢ]|[a-zA-Zμ]|\s{2,}|.', text):
+        if token[-1] in '₀₁₂ᵢ':
             sub = elem('m:sSub')
             main, index = elem('m:e'), elem('m:sub')
             math_text(main, token[0], True)
-            math_text(index, '1' if token[1] == '₁' else '2')
+            math_text(index, token[1].translate(str.maketrans('₀₁₂ᵢ', '012i')), token[1] == 'ᵢ')
             sub.extend([main, index])
             node.append(sub)
         elif token.isspace():
@@ -341,10 +366,10 @@ def crossref(p, text, name):
 def inline(p, text):
     """Apply emphasis, subscripts and cross-references without rasterising prose."""
     tokens = re.compile(
-        r'(\[[1-4](?:, [^\]]+)?\]|\([1-4]\)|(?:₃,₃|[₀₁₂₃₄ᵢ]+)|'
-        r'(?<![A-Za-z/])(?:[a-zA-ZμΔε]|uv|ab|cd)(?![a-zA-Z/])|[⌊⌋⌈⌉□∖⊆≤≥≠−∅])')
+        r'(\[[1-7](?:, [^\]]+)?\]|\([1-9]\)|(?:₃,₃|[₀₁₂₃₄ᵢₛ]+)|'
+        r'(?<![A-Za-z/])(?:[a-zA-ZμΔε]|uv|ab|cd|xy|cz|wb|ba)(?![a-zA-Z/])|[⌊⌋⌈⌉□∖⊆≤≥≠−∅≡])')
     # Cardinalities form one object, so a line cannot wrap after an opening bar.
-    pieces = re.split(r'(4\|M\| ≥ \|S\| \+ 1|s = \|S\|)', text)
+    pieces = re.split(r'(4\|S\|/15|s = \|S\||\|U\|)', text)
     if len(pieces) > 1:
         for i, piece in enumerate(pieces):
             if i % 2:
@@ -366,15 +391,15 @@ def inline(p, text):
         for part in tokens.split(chunk):
             if not part:
                 continue
-            if re.fullmatch(r'\[[1-4](?:, [^\]]+)?\]', part):
+            if re.fullmatch(r'\[[1-7](?:, [^\]]+)?\]', part):
                 crossref(p, part, 'Ref' + part[1])
-            elif re.fullmatch(r'\([1-4]\)', part):
+            elif re.fullmatch(r'\([1-9]\)', part):
                 crossref(p, part, 'Eq' + part[1])
-            elif re.fullmatch(r'(?:₃,₃|[₀₁₂₃₄ᵢ]+)', part):
-                r = p.add_run(part.translate(str.maketrans('₀₁₂₃₄ᵢ', '01234i')))
+            elif re.fullmatch(r'(?:₃,₃|[₀₁₂₃₄ᵢₛ]+)', part):
+                r = p.add_run(part.translate(str.maketrans('₀₁₂₃₄ᵢₛ', '01234iS')))
                 r.font.subscript = True
-                r.italic = 'ᵢ' in part
-            elif part in ('⌊','⌋','⌈','⌉','□','∖','⊆','≤','≥','≠','−','∅'):
+                r.italic = 'ᵢ' in part or 'ₛ' in part
+            elif part in ('⌊','⌋','⌈','⌉','□','∖','⊆','≤','≥','≠','−','∅','≡'):
                 p.add_run(part).font.name = 'STIX Two Math'
             else:
                 r = p.add_run(part)
@@ -408,6 +433,8 @@ def write(out, lang):
         if line.startswith('## '):
             reproduction = line[3:] in ('Reproduction', 'Воспроизведение')
             p = doc.add_paragraph(style='Heading 1')
+            if line[3:] in ('References', 'Воспроизведение'):
+                p.paragraph_format.page_break_before = True
             p.paragraph_format.tab_stops.add_tab_stop(Mm(8))
             p.add_run(re.sub(r'^(\d+) +', r'\1\t', line[3:]))
         elif line.startswith('~ '):
@@ -419,13 +446,17 @@ def write(out, lang):
             previous.keep_with_next = True
             previous.space_after = Pt(7)
             equation(doc, line[2:])
-        elif line == '! Diagram':
+        elif line in ('! Diagram', '! EmptyAtom'):
             p = doc.add_paragraph()
             p.alignment = Align.CENTER
             p.paragraph_format.line_spacing = 1.0
             p.paragraph_format.keep_with_next = True
-            pic = p.add_run().add_picture(diagram(), width=Mm(96))
-            pic._inline.docPr.set('descr', 'a–u–b, c–v–d, uv → ab, cd')
+            if line == '! EmptyAtom':
+                pic = p.add_run().add_picture(empty_atom(), width=Mm(67))
+                pic._inline.docPr.set('descr', 'K4')
+            else:
+                pic = p.add_run().add_picture(diagram(), width=Mm(96))
+                pic._inline.docPr.set('descr', 'a–u–b, c–v–d, uv → ab, cd')
         elif line == '! Census':
             tabulate(doc, ru)
         elif line == '! Link':

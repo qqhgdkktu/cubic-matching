@@ -1,40 +1,49 @@
-# Verification record, 12 December 2026
+# Verification record, revision of 15 December 2026
 
-The question was checked against [Chu and Fujita, v1, p. 13](https://arxiv.org/pdf/2612.16664v1#page=13). The target is simultaneous deletion, with vertex connectivity two in the complement. The original problem imposes no forbidden edge.
+The [question on page 13 of Chu and Fujita](https://arxiv.org/pdf/2612.16664v1#page=13) concerns simultaneous edge deletion and 2-vertex-connectivity of the complement. It does not require the matching to avoid an edge. The revision proves the stronger version in Theorem 1.
 
-## Mathematical review
+## Mathematical checks
 
-A separate AI-assisted review started with the source problem and the manuscript, without the development conversation. It rederived the assignment of the three cut edges, the induction with two simultaneous bounds, and the Petersen substitution calculation. The review found no outstanding mathematical objection to the proof. This is not a journal referee report or a claim of priority.
+The proof underwent separate AI-assisted reviews starting from the problem and the written argument. These checks are internal. No journal referee report or claim of priority is implied.
 
-One error in the interpretation of a numerical Lean example was found and corrected. Suppressing the endpoints of a deleted cube edge gives a triangular prism. The example now uses the eight-vertex Wagner graph, the cycle on 0 through 7 with opposite vertices joined. Deleting edge 04 and suppressing its endpoints adds 17 and 35. The reduced graph is the complete bipartite graph with parts {1,3,6} and {2,5,7}. The example does not enter the proof of the bound.
+* **Lemma 3.** A disconnected retained shore would need at least four surviving cut edges. With at most three available, both shores are connected. Contracting either and restoring an unmarked copy gives the reverse inequality. The nonnegative weight split was checked independently by comparing the four feasible states.
+* **Sections 5 and 6.** The review examined the order of the cuts, original vertices and cap-to-cap edges, the exceptional empty complete graph on four vertices, disjointness of positions, and the additional two unused positions for type 2. A small-order estimate in a preliminary draft needed the observation that an isolated unmarked edge has four distinct adjacent marks. The revised proof includes it. The two-end estimates explicitly distinguish the case of an empty end. The final congruence uses independence of the vertices of marked degree zero and absence of vertices of marked degree one.
+* **Protected edge.** If the mark count is not divisible by three, decomposition must produce a mixed atom. For one unmarked edge the resulting surplus rounds from three to four. This step uses the full atom statement.
+* **Sharpness.** A fragment together with its boundary projects to a copy of the Petersen graph, where a removable perfect matching is impossible. The matching in Proposition 6 leaves the paths 0–4–3, 0–5–8–3 and 0–1–6–9–7–2–3. The bipartite prism ensures each original prism edge is counted exactly once. Proposition 7 also treats the case of a perfect optimum.
 
-The manuscript also makes explicit why, in Proposition 5, at most one edge of the fragment boundary is deleted. This ensures that capping preserves the matching constraint. The marked-edge statement yields the prescribed-edge corollary by leaving one edge unmarked.
+In the earlier verification of the short proof, a numerical example was corrected. Suppression at a cube edge gives a triangular prism. The example in `Examples.lean` uses the Wagner graph, whose reduction at 04 instead gives the complete bipartite graph with parts {1,3,6} and {2,5,7}.
+
+The unit-cost cut relaxation in Section 7 was checked separately. Summing singleton constraints counts each edge twice. The assignment of two thirds on every edge uses only 3-edge-connectivity. The extremal family has integral optimum $11t$ and fractional optimum $10t$. This statement uses neither arbitrary costs nor a prescribed-edge constraint.
 
 ## Formal verification
 
-[Lean 4.36.0](../lean-toolchain) compiled the four source modules with warnings treated as errors. The [audit](lean.txt) includes the types of the main results. The only dependencies reported for the main theorem are propext, Classical.choice and Quot.sound. The [scope note](../lean/README.md) lists the graph inputs that remain mathematical arguments in the paper. In particular, Lean checks the conclusion given a derivation.
+[Lean 4.36.0](../lean-toolchain) compiled the five modules with warnings treated as errors. A separate clean build reproduced the [type and axiom output](lean.txt). The principal sharp results depend only on `propext`, `Classical.choice` and `Quot.sound`. See the [formal scope](../lean/README.md) for all graph inputs that the numerical induction assumes. The [worked example](sharp-example.txt) checks the two suppressions and both tables used by `Sharp.Examples.petersenData`.
 
-## Independent finite enumeration
+## Finite checks
 
-The Python and C++ programs take the same [graph6 census](../tests/fixtures/README.md) as input. For each of its 419 qualifying graphs the Python program enumerates matchings by free vertices and checks for articulation points. The separate C++ implementation enumerates by edge index and tests connectivity after deleting each vertex. Both produced the same totals and the same distribution of optima at every order.
+The Python and C++ programs share the [graph6 census](../tests/fixtures/README.md). Python enumerates matchings by free vertices and checks for articulation points. The C++ implementation enumerates by edge index and tests connectivity after deleting each vertex. Both produced the same totals and distributions of optima.
 
 | Quantity | Count |
 |---|---:|
 | Connected cubic graphs, orders 4 to 14 | 621 |
 | 3-connected graphs | 419 |
+| Atoms | 111 |
 | Matchings including the empty matching | 1,223,798 |
 | 2-removable matchings | 913,087 |
-| All nonempty edge subsets in the C++ test | 730,546,845 |
-| Subsets satisfying the additional hypotheses of Theorem 2 | 149,087,816 |
+| All nonempty markings | 730,546,845 |
+| Markings meeting the second hypothesis of Theorem 2 | 149,087,816 |
+| Nonempty markings with equality in (5) | 6 |
+| Mixed markings on atoms | 181,051,746 |
+| Type 0 | 12,658,138 |
+| Type 1 | 167,399,306 |
+| Type 2 | 994,302 |
 
-For each representative of order n there are exactly 2^(3n/2) − 1 nonempty markings. The C++ program tested both bounds on the full relevant domains. It also checked the four internal maxima 4, 3, 3, 3 at a Petersen cap. The Python transition tests have a different scope. All markings are used through order 10 and eight fixed markings per graph at orders 12 and 14. They include all 2,187 eligible single-edge reductions and 1,648,853 individual lifts. A second run of the C++ implementation reproduced the independent log byte for byte.
+For each representative of order $n$ the program tests $2^{3n/2}-1$ nonempty markings. Automorphism-equivalent subsets on the same representative are counted separately. The [C++ output](independent.txt) was reproduced byte for byte. A separate implementation for review used deletion of each retained edge to test bridgelessness and a subset maximum transform. It independently reproduced the counts above on the same input lists. The standalone review code is not required for the supplied reproduction commands.
 
-See the [Python census](census.txt), [transition counts](binary.txt) and [C++ output](independent.txt). Exhaustion of the finite census does not prove a claim at arbitrary order.
+The [Python census](census.txt) and [transition tests](binary.txt) also cover 2,187 single-edge reductions and 1,648,853 individual lifts. The support tests use all 476,203 nonempty markings through order 10 and eight fixed markings per graph at orders 12 and 14. The [weight test](weighted.txt) compares direct optimization with both orientations of each of 738 essential cuts using four weight vectors. Of these 5,904 tests, the total number of cut-edge occurrences given strictly positive weight on both copies is 4,256.
 
-## Manuscript consistency
+The [extended census](two-fifths.txt) takes all edges as eligible in each ordinary input graph. There are 6,339,157 eligible inputs out of 7,875,918 through order 22. Order 22 relies on the House of Graphs list. Tests at larger orders cover selected snarks and substitutions only. A second run of the extended test with checksum-verified inputs reproduced the entire log byte for byte. The histogram totals, four expanded examples and all 231 pairs for the order-22 minimizer were checked separately. See [the methods and data sources](../tests/two_fifths/README.md). No finite check is used as a premise of the general proof.
 
-The independent review was repeated after the Wagner example was corrected. A further editorial check compared the bilingual LaTeX and Word sources with the argument at [acac585](https://github.com/qqhgdkktu/cubic-matching/commit/acac5852d23edeb88c6795e098c9eca5e0114aec). The statements, indices, counts, diagram, table and references agree. The new numbering places the main bound at (1), the cut inequality at (2), the lifting inequality at (3) and the induction step at (4). The Lean modules, test code, inputs and numerical logs are unchanged.
+## Manuscripts
 
-The two A4 PDFs were typeset independently of the Word files using Tectonic 0.17.0. Both PDFs and both LibreOffice previews have six pages each. All 24 pages were inspected. The checks included the boxed bound, page headers, page numbers, five external link targets and the author metadata for Mikita Aharodni. Each Word edition contains four numbered equations and two inline expressions in Office Math. The Russian Word preview used Liberation Serif for Times New Roman. Pagination and line breaks may vary by reader. The English PDF uses Latin Modern and the Russian PDF uses Times New Roman.
-
-[SHA-256 hashes](SHA256SUMS) identify the distributed manuscripts and their sources. The [build instructions](../manuscript/README.md) distinguish the PDF and Word production paths.
+Both A4 PDFs were typeset from LaTeX with Tectonic, independently of the Word editions. The PDFs and the LibreOffice previews have 11 pages in English and 12 in Russian. Their pagination can vary with the installed fonts. The Russian preview used Liberation Serif for Times New Roman. Both Word documents include the nine numbered displays as editable Office Math, two diagrams and seven references. The title, headers, equation numbers, author metadata, principal counts and eight external link targets were compared. See [build instructions](../manuscript/README.md) and [SHA-256 hashes](SHA256SUMS).

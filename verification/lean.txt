@@ -1,6 +1,15 @@
 Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
 'Cut.partition' depends on axioms: [propext, Quot.sound]
 'Cut.transfer' depends on axioms: [propext, Quot.sound]
+'Cut.project' depends on axioms: [propext, Quot.sound]
+'Cut.exactTransfer' depends on axioms: [propext, Quot.sound]
+'Cut.oneComponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cut.weightPartition' depends on axioms: [propext, Quot.sound]
+'Cut.weightedTransfer' depends on axioms: [propext, Quot.sound]
+@exactTransfer : ∀ {l r : Table} {w : Marks} {a b m : Nat},
+  Opt l (left l w) a → Opt r (right l w) b → Glue l r w m → Projects l r w m → a + b = m
+@weightedTransfer : ∀ {l r : Table} {w : Fin 3 → Nat} {b m : Nat},
+  value r (rest l w) b → globalValue l r w m → value l (charge l w) l.free ∧ l.free + b = m
 'Cut.shore' depends on axioms: [propext, Quot.sound]
 'Cut.bothPieces' depends on axioms: [propext, Quot.sound]
 'Cut.cubicJoin' depends on axioms: [propext, Quot.sound]
@@ -21,3 +30,39 @@ Kernel.problem52 (n m edges : Nat) (hn : 4 ≤ n) (degree : 2 * edges = 3 * n)
 Kernel.avoidOne (n m edges : Nat) (hn : 6 ≤ n) (degree : 2 * edges = 3 * n)
   (d : Kernel.Derivation { n := n, s := edges - 1, m := m, u := Kernel.Unmarked.one }) : 3 * n + 2 ≤ 8 * m
 'Examples.wagner' depends on axioms: [propext]
+Sharp.sound {g : Sharp.Target} (d : Sharp.Certificate g) : Sharp.Bound g
+Sharp.atom {a : Sharp.Atom} {k : Sharp.Kind} (d : Sharp.Certificate (Sharp.Target.atom a k)) :
+  4 * a.s + a.p + k.bonus ≤ 15 * a.m
+Sharp.chain {q : Sharp.Chain} {p : Nat} (d : Sharp.Certificate (Sharp.Target.chain q)) (charges : Sharp.Accounts q p) :
+  8 * q.s + 2 * p + 3 * q.ends + q.extra ≤ 30 * q.m
+Sharp.marked {s m : Nat} (d : Sharp.Derivation s m) : 4 * s ≤ 15 * m
+Sharp.mixedSurplus {s m : Nat} (d : Sharp.Derivation s m) (residue : s % 3 ≠ 0) : 4 * s + 3 ≤ 15 * m
+Sharp.problem52 (n m edges : Nat) (degree : 2 * edges = 3 * n) (d : Sharp.Derivation edges m) :
+  2 * n ≤ 5 * m ∧ 10 * (edges - m) ≤ 11 * n
+Sharp.avoidOne (n m edges : Nat) (degree : 2 * edges = 3 * n) (d : Sharp.Derivation (edges - 1) m) :
+  2 * n ≤ 5 * m ∧ 10 * (edges - m) ≤ 11 * n
+Sharp.Examples.k4Restricted : Sharp.Derivation 5 2
+Sharp.Examples.petersenData : Sharp.Derivation 15 4
+'Sharp.noCrossing' depends on axioms: [propext, Quot.sound]
+'Sharp.capBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.capSurplus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.coverage' depends on axioms: [propext, Quot.sound]
+'Sharp.leafStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.splitStep' depends on axioms: [propext, Quot.sound]
+'Sharp.smallStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.lowStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.threeStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.roundThree' depends on axioms: [propext, Quot.sound]
+'Sharp.pairStep' depends on axioms: [propext, Quot.sound]
+'Sharp.fourStep' depends on axioms: [propext, Quot.sound]
+'Sharp.unmarkedStep' depends on axioms: [propext, Quot.sound]
+'Sharp.fullStep' depends on axioms: [propext, Quot.sound]
+'Sharp.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.atom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.marked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.mixedSurplus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.problem52' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.avoidOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sharp.Examples.k4Restricted' depends on axioms: [propext]
+'Sharp.Examples.petersenData' depends on axioms: [propext, Quot.sound]

@@ -1,4 +1,4 @@
-// Independent finite check of the two marked-edge bounds.
+// Independent finite check of the marked-edge and isolated-edge bounds.
 // Use C++20, e.g. c++ -std=c++20 -O3 tests/independent.cpp -o /tmp/cubic-check
 // Run from the repository root: /tmp/cubic-check tests/fixtures
 //
@@ -34,6 +34,7 @@ constexpr int first(Mask x) { return std::countr_zero(x); }
 struct Totals {
     int rows = 0, graphs = 0, atoms = 0, cuts = 0;
     Count candidates = 0, valid = 0, markings = 0, strong = 0;
+    Count mixed = 0, tier1 = 0, tier2 = 0, tight = 0;
     int minGap = 100, minStrongGap = 100;
     std::map<int, int> histogram;
 };
@@ -97,7 +98,38 @@ class Graph {
         return count;
     }
 
-    void checkMarkings(Totals& t) const {
+    // Check the three nested claims independently of the reduction proof.
+    // Flags refer to the unmarked edges, degrees refer to the marked ones.
+    void checkAtom(Totals& t, Mask unmarked, int d) const {
+        Mask once = 0, twice = 0, thrice = 0;
+        for (Mask b = unmarked; b; b &= b - 1) {
+            Mask e = edges[first(b)];
+            thrice |= twice & e;
+            twice |= once & e;
+            once |= e;
+        }
+        Mask deg2 = once & ~twice, deg1 = twice & ~thrice;
+        Mask witnesses = 0;
+        int p = 0;
+        for (Mask b = unmarked; b; b &= b - 1) {
+            Mask e = edges[first(b)];
+            if ((e & deg2) == e) ++p;
+            if (e & deg2) witnesses |= e & deg1;
+        }
+        ++t.mixed;
+        check(d >= p + 3, "Mixed atom bound failed");
+        if (!witnesses) return;
+        ++t.tier1;
+        check(d >= p + 5, "First strengthening failed");
+        for (Mask b = thrice; b; b &= b - 1)
+            if ((adj[first(b)] & ~witnesses) == 0) {
+                ++t.tier2;
+                check(d >= p + 6, "Second strengthening failed");
+                break;
+            }
+    }
+
+    void checkMarkings(Totals& t, bool atom) const {
         Mask all = bit(int(edges.size())) - 1;
         std::vector<Byte> pair(all + 1), mu(all + 1);
         // Any common edges of two matchings can be assigned to just one.
@@ -120,6 +152,10 @@ class Graph {
                 for (Mask b = s; b; b &= b - 1)
                     mu[s] = std::max(mu[s], mu[s ^ (b & -b)]);
             }
+            int d = 15 * int(mu[s]) - 4 * sizeOf(s);
+            check(d >= 0, "Isolated-edge bound failed");
+            if (d == 0) ++t.tight;
+            if (atom && s != all) checkAtom(t, all ^ s, d);
             int gap = 4 * int(mu[s]) - sizeOf(s);
             check(gap >= 1, "First marked-edge bound failed");
             ++t.markings;
@@ -170,7 +206,7 @@ public:
         for (Mask f : valid) best = std::max(best, sizeOf(f));
         check(8 * best >= 3 * n + 2, "Unrestricted bound failed");
         ++t.histogram[best];
-        checkMarkings(t);
+        checkMarkings(t, cuts == 0);
     }
 
     static void petersen() {
@@ -213,6 +249,7 @@ int main(int argc, char** argv) try {
     check(argc == 2, "Usage: cubic-check tests/fixtures");
     Graph::petersen();
     Count candidates = 0, valid = 0, markings = 0, strong = 0;
+    Count mixed = 0, tier1 = 0, tier2 = 0, tight = 0;
     int graphs = 0;
     constexpr int expectedRows[] = {1, 2, 5, 19, 85, 509};
     constexpr int expectedGraphs[] = {1, 2, 4, 14, 57, 341};
@@ -242,6 +279,12 @@ int main(int argc, char** argv) try {
         valid += t.valid;
         markings += t.markings;
         strong += t.strong;
+        mixed += t.mixed;
+        tier1 += t.tier1;
+        tier2 += t.tier2;
+        tight += t.tight;
+        check(t.mixed == Count(t.atoms) * (bit(3 * n / 2) - 2),
+              "Mixed marking count mismatch");
         std::cout << n << ' ' << t.rows << ' ' << t.graphs << ' ' << t.atoms
                   << ' ' << t.cuts << ' ' << t.candidates << ' ' << t.valid
                   << ' ' << t.markings << ' ' << t.strong << ' ' << t.minGap
@@ -252,7 +295,12 @@ int main(int argc, char** argv) try {
     std::cout << "Totals for " << graphs << " graphs\n"
               << "Matchings " << candidates << "\n2-removable " << valid
               << "\nNonempty markings " << markings
-              << "\nMarkings satisfying the second hypothesis " << strong << '\n';
+              << "\nMarkings satisfying the second hypothesis " << strong
+              << "\nEquality in 15 mu >= 4 s (nonempty) " << tight
+              << "\nMixed markings on atoms " << mixed
+              << "\nMixed markings of type 0 " << mixed - tier1
+              << "\nMixed markings of type 1 " << tier1 - tier2
+              << "\nMixed markings of type 2 " << tier2 << '\n';
     return 0;
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';

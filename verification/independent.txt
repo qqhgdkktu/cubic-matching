@@ -11,3 +11,8 @@ Matchings 1223798
 2-removable 913087
 Nonempty markings 730546845
 Markings satisfying the second hypothesis 149087816
+Equality in 15 mu >= 4 s (nonempty) 6
+Mixed markings on atoms 181051746
+Mixed markings of type 0 12658138
+Mixed markings of type 1 167399306
+Mixed markings of type 2 994302

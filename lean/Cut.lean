@@ -60,6 +60,87 @@ theorem transfer {l r : Table} {w : Marks} {a b m : Nat}
     have := join.cap i hi.1
     omega
 
+/-- Projecting one optimal parent matching gives a common cap state
+    and two internal sizes. No upper bound by the sum of child optima
+    is assumed here. -/
+def Projects (l r : Table) (w : Marks) (m : Nat) : Prop :=
+  m ≤ l.free + r.free ∨
+  ∃ i, w i = true ∧ m ≤ l.forced i + r.forced i + 1
+
+/-- Either allocation of a selected cut edge counts it once. -/
+theorem project {l r : Table} {w : Marks} {a b m : Nat}
+    (x : Opt l (left l w) a) (y : Opt r (right l w) b)
+    (proj : Projects l r w m) : m ≤ a + b := by
+  have xa := x.empty
+  have yb := y.empty
+  rcases proj with h | ⟨i, hw, h⟩
+  · omega
+  have hl := l.restore i
+  have hr := r.restore i
+  by_cases eq : l.forced i = l.free
+  · have := y.cap i (by simp [right, hw, eq])
+    omega
+  · have lt : l.forced i < l.free := by omega
+    have := x.cap i (by simp [left, hw, lt])
+    omega
+
+theorem exactTransfer {l r : Table} {w : Marks} {a b m : Nat}
+    (x : Opt l (left l w) a) (y : Opt r (right l w) b)
+    (join : Glue l r w m) (proj : Projects l r w m) : a + b = m :=
+  Nat.le_antisymm (transfer x y join) (project x y proj)
+
+/-- At most one of three cut edges may be deleted. In a retained
+    shore, every component requires two edges out. -/
+theorem oneComponent (kept deleted components : Nat)
+    (cut : kept + deleted = 3) (nonempty : 0 < components)
+    (boundary : 2 * components ≤ kept) :
+    components = 1 ∧ deleted ≤ 1 := by omega
+
+/-- The nonnegative integral weight analogue of the mark assignment.
+    Each forced state can absorb up to its loss of internal value. -/
+def charge (l : Table) (w : Fin 3 → Nat) (i : Fin 3) : Nat :=
+  min (w i) (l.free - l.forced i)
+
+def rest (l : Table) (w : Fin 3 → Nat) (i : Fin 3) : Nat :=
+  w i - charge l w i
+
+def value (t : Table) (w : Fin 3 → Nat) (m : Nat) : Prop :=
+  t.free ≤ m ∧ (∀ i, t.forced i + w i ≤ m) ∧
+  (m = t.free ∨ ∃ i, m = t.forced i + w i)
+
+def globalValue (l r : Table) (w : Fin 3 → Nat) (m : Nat) : Prop :=
+  l.free + r.free ≤ m ∧ (∀ i, l.forced i + r.forced i + w i ≤ m) ∧
+  (m = l.free + r.free ∨ ∃ i, m = l.forced i + r.forced i + w i)
+
+theorem weightPartition (l : Table) (w : Fin 3 → Nat) (i : Fin 3) :
+    charge l w i + rest l w i = w i := by
+  unfold rest charge
+  omega
+
+theorem weightedTransfer {l r : Table} {w : Fin 3 → Nat} {b m : Nat}
+    (y : value r (rest l w) b) (parent : globalValue l r w m) :
+    value l (charge l w) l.free ∧ l.free + b = m := by
+  refine ⟨⟨Nat.le_refl _, ?_, Or.inl rfl⟩, ?_⟩
+  · intro i
+    have := l.restore i
+    unfold charge
+    omega
+  obtain ⟨rb, cap, witness⟩ := y
+  obtain ⟨base, joined, projected⟩ := parent
+  apply Nat.le_antisymm
+  · rcases witness with eq | ⟨i, eq⟩
+    · omega
+    · have := joined i
+      have := r.restore i
+      unfold rest charge at eq
+      omega
+  · rcases projected with eq | ⟨i, eq⟩
+    · omega
+    · have h := cap i
+      have := l.restore i
+      unfold rest charge at h
+      omega
+
 /-- Each matching internal to an odd shore covers at most floor(r/2)
     edges. The degree equation then forces a marked internal edge. -/
 theorem shore (r inside marked red blue : Nat)
@@ -82,6 +163,13 @@ theorem cubicJoin (a b : Nat) (one : 6 ≤ 2*a + 3)
 
 #print axioms partition
 #print axioms transfer
+#print axioms project
+#print axioms exactTransfer
+#print axioms oneComponent
+#print axioms weightPartition
+#print axioms weightedTransfer
+#check @exactTransfer
+#check @weightedTransfer
 #print axioms shore
 #print axioms bothPieces
 #print axioms cubicJoin

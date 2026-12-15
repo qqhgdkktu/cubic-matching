@@ -1,0 +1,6 @@
+n=10 s=15 mu=4 isolated=[] cuts=0
+n=8 s=10 mu=3 isolated=[(1, 4), (7, 8)] cuts=0
+n=6 s=6 mu=2 isolated=[(4, 6)] cuts=1
+side=[4, 6, 9] internal maxima=[1, 1, 1, 0]
+side=[3, 7, 8] internal maxima=[1, 0, 0, 1]
+The first cap receives only 79. Edge 46 loses two marks, on 34 and 68.

@@ -1,0 +1,2 @@
+Four integer weight vectors per graph with an essential cut, both orientations
+graphs=308 cuts=738 splits=5904 shared=4256

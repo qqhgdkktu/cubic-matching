@@ -8,7 +8,7 @@
 \definecolor{inkblue}{HTML}{1B405B}
 \usepackage[unicode,colorlinks=true,urlcolor=inkblue,linkcolor=inkblue,citecolor=inkblue,
   pdfauthor={Mikita Aharodni},pdftitle={Removable matchings in 3-connected cubic graphs},
-  pdfsubject={A lower bound for simultaneous edge deletion preserving 2-connectivity},
+  pdfsubject={A sharp bound for simultaneous edge deletion preserving 2-connectivity},
   pdfkeywords={removable matchings, cubic graphs, 2-connected spanning subgraphs, Chu and Fujita, Problem 5.2, arXiv:2612.16664}]{hyperref}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.42em plus 0.1em}
@@ -28,21 +28,21 @@
 \vspace{0.65em}
 {\raggedright\LARGE\bfseries Removable matchings in\\[0.1em] 3-connected cubic graphs\par}
 \vspace{0.35em}
-{\large A lower bound for simultaneous edge deletion preserving 2-connectivity\par}
+{\large A sharp bound for simultaneous edge deletion preserving 2-connectivity\par}
 \vspace{1em}
 {\bfseries Mikita Aharodni}\par
-{\small\itshape 12 December 2026 \quad\textbullet\quad Research note for technical review}\par
+{\small\itshape 12 December 2026, revised 15 December 2026 \quad\textbullet\quad Research note for technical review}\par
 \vspace{0.8em}
 
-\textbf{Abstract.} Let $G$ be a simple 3-edge-connected cubic graph. For every nonempty set $S$ of its edges there is a matching $M$ contained in $S$ such that $G-M$ is 2-vertex-connected and $4|M|\geq |S|+1$. Taking $S=E(G)$ gives a lower bound of $\lceil(3n+2)/8\rceil$ on the size of a 2-removable matching. This answers Problem 5.2 of Chu and Fujita affirmatively. The proof uses induction on the number of vertices. At a three-edge cut each eligible edge is assigned to just one of the two capped graphs.\vspace{0.6em}
+\textbf{Abstract.} In a simple 3-edge-connected cubic graph on $n$ vertices, one can delete a matching of size at least $\lceil 2n/5\rceil$ and retain 2-vertex-connectivity, even if a prescribed edge must be kept. The coefficient is attained at arbitrarily large orders. This answers Problem 5.2 of Chu and Fujita. For any set $S$ of eligible edges we prove that the maximum number of deletions is at least $4|S|/15$. The key step counts isolated edges of the ineligible subgraph along a chain of three-edge cuts.\vspace{0.6em}
 
-\textbf{Theorem 1.} Every 3-vertex-connected cubic graph on $n$ vertices has a 2-removable matching $M$ satisfying
+\textbf{Theorem 1.} Let $G$ be a 3-vertex-connected cubic graph on $n$ vertices and let $f$ be any edge. There is a 2-removable matching $M$ avoiding $f$ such that
 \begin{equation}\label{eq:main}
-  \boxed{\,|M|\geq\left\lceil\frac{3n+2}{8}\right\rceil\,}.
+  \boxed{\,|M|\geq\left\lceil\frac{2n}{5}\right\rceil\,}.
 \end{equation}
-Thus $\varepsilon=1/24$ and $N=4$ suffice. Equivalently, $G$ has a 2-connected spanning subgraph with at most $\lfloor(9n-2)/8\rfloor$ edges. Indeed, $G$ has $3n/2$ edges, and the edges omitted by any such subgraph form a matching by the minimum degree condition. For comparison, Legault \cite{legault} proved an upper bound of $7n/6$ on the minimum size of a 2-edge-connected spanning subgraph in this class.
+Thus $\varepsilon=1/15$ and $N=4$ suffice. Equivalently, $G$ has a 2-connected spanning subgraph containing $f$ with at most $\lfloor 11n/10\rfloor$ edges. Indeed, $G$ has $3n/2$ edges, and the omitted edges form a matching by the minimum degree condition. Proposition 6 shows that no larger $\varepsilon$ works, even without the restriction on $f$.
 
-The argument below proves a statement for arbitrary sets of eligible edges. This freedom is useful even in the unrestricted problem. After suppressing two vertices, we can exclude the newly created edges from the next matching. The complement then lifts simply by subdivision.
+Legault \cite{legault} proved an upper bound of $7n/6$ on the minimum size of a 2-edge-connected spanning subgraph in this class. Boyd, Iwata and Takazawa \cite[\S6.2]{bit} recorded $11/10$ as a lower bound for the corresponding integrality gap. Our bound concerns cardinality. The identity for weighted cuts below gives no such estimate for general costs.
 
 \section{The problem and notation}
 
@@ -56,13 +56,13 @@ Let $G$ be a 3-edge-connected cubic graph on $n$ vertices. Mark the edges of a s
 
 \textbf{Theorem 2.} If $s>0$ then $4\mu\geq s+1$. If, in addition, $n\geq 6$ and $U$ is nonempty and can be partitioned into two matchings, one possibly empty, then $4\mu\geq s+2$.
 
-\textbf{Corollary.} Marking all edges gives Theorem 1. Its bound also holds when one prescribed edge $f$ must be avoided. For $n\geq 6$ take $U=\{f\}$. The stronger assertion gives $4\mu\geq (3n/2-1)+2$. In $K_4$ choose a perfect matching avoiding $f$.
+\textbf{A preliminary bound.} Theorem 2 gives $\lceil(3n+2)/8\rceil$ deletions, already sufficient for Problem 5.2. For $n\ge6$ take $U=\{f\}$ to get $4\mu\ge(3n/2-1)+2$. In $K_4$ take a perfect matching avoiding $f$. The short proof in Section 4 illustrates the reductions used in Sections 5 and 6 for the sharp bound.
 
 We prove the two assertions together. The stronger one is needed when a reduction removes five marked edges from consideration.
 
 \textbf{Lemma 3.} Suppose a cut of three edges separates two shores of at least two vertices each. Contract either shore to a cap vertex, discarding loops, to obtain two smaller graphs $G_1$ and $G_2$. There are markings on them such that
 \begin{equation}\label{eq:split}
-  s_1+s_2=s,\qquad \mu_1+\mu_2\leq\mu.
+  s_1+s_2=s,\qquad \mu_1+\mu_2=\mu.
 \end{equation}
 Under the additional hypotheses of Theorem 2 both $s_1$ and $s_2$ are positive.
 
@@ -76,15 +76,18 @@ In $G_1$ let $A_i$ be the maximum number of internal edges in a 2-removable matc
 
 Retain all internal markings. For every marked cut edge $i$ mark its copy in $G_1$ if $A_i<A_0$, and its copy in $G_2$ if $A_i=A_0$. Leave both copies of each unmarked cut edge unmarked. This partitions the marks. In $G_1$ the optimum is $A_0$, since choosing a marked cap edge costs at least one internal edge.
 
-Take an optimum in $G_2$. If its state is 0, join it to an optimum of state 0 in $G_1$. If its state is $i\ne 0$, the rule gives $A_i=A_0$. Use a witness for $A_i$ on the first shore. Its cap edge represents the same original marked edge, already counted on the second shore. Thus \eqref{eq:split} holds in both cases.
+Take an optimum in $G_2$. If its state is 0, join it to an optimum of state 0 in $G_1$. If its state is $i\ne 0$, the rule gives $A_i=A_0$. Use a witness for $A_i$ on the first shore. Its cap edge represents the same original marked edge, already counted on the second shore. This proves $\mu_1+\mu_2\leq\mu$.
+
+Conversely, take an optimum in $G$. In its complement at least two cut edges survive and each shore is connected. Every component on a shore needs at least two of the at most three surviving cut edges. Contracting either shore preserves connectedness and bridgelessness, since every cut of the contraction lifts. The resulting deletions form a matching, as at most one cut edge was deleted. If such an edge was deleted, restore its unmarked copy. Both projected matchings are now admissible, and their sizes sum to $\mu$. This proves \eqref{eq:split}.
 
 Finally, each shore has $3(r-1)/2$ internal edges. Two matchings cover at most $r-1$ of them because $r$ is odd. Hence both shores contain marked edges under the stronger hypothesis.\unskip\nobreak\hfill\penalty50\hskip1em\null\nobreak\hfill$\square$
+
+\textbf{Weighted form.} Barahona and Mahjoub \cite[Theorem 2.1]{bm} decompose the spanning subgraph polytope along a three-edge cut. Their algorithm for Halin graphs uses four conditional costs \cite[Eq.~(6.1)]{bm}. For the present problem a nonnegative weight $w_i$ on cut edge $i$ can be split without negative weights. Use internal weights in defining $A_i$. Assign $x_i=\min\{w_i,A_0-A_i\}$ to the first copy and $w_i-x_i$ to the second. The first optimum stays $A_0$. If an optimum on the second side uses a cut edge of positive residual weight, then $A_i+x_i=A_0$ and the states can be joined. Zero-weight selections can be restored. Projection counts every weight once, giving equality.
 
 \section{Deleting one edge}
 
 Call a three-edge cut essential when neither shore is a singleton. If there is no such cut and $n\geq 8$, $G$ is triangle-free, since a triangle would define an essential cut.
 
-\newpage
 \textbf{Lemma 4.} Suppose that $n\geq 8$ and there is no essential three-edge cut. Let $uv$ be any marked edge. Delete $uv$ and suppress $u$ and $v$, replacing the two resulting paths $a\text{--}u\text{--}b$ and $c\text{--}v\text{--}d$ by the edges $ab$ and $cd$. The resulting graph $H$ is simple, cubic and 3-edge-connected. Leave the two new edges unmarked and keep the surviving marks. If $t$ marked edges meet $\{u,v\}$, then
 \begin{equation}\label{eq:lift}
   s'=s-t,\qquad \mu\geq\mu'+1.
@@ -140,11 +143,131 @@ Now $n\geq 8$. Write $\Delta=4\mu-s$. Applying Lemma 4 gives
 
 \textbf{All other markings.} Choose a marked edge $uv$ adjacent to an unmarked edge. Then $t\leq 4$. If $s'>0$, the first induction bound and \eqref{eq:gain} give $\Delta\geq 1$. Otherwise $s\leq 4$. One marked edge suffices for $s\leq 3$. For $s=4$ the three other marks meet $u$ or $v$, at most two at either endpoint. Choose one at each endpoint. They are disjoint by triangle-freeness and can be deleted together. Otherwise a cut of size at most three would contain both, whereas every such cut is a vertex star. This proves Theorem 2.\unskip\nobreak\hfill\penalty50\hskip1em\null\nobreak\hfill$\square$
 
-\section{Limits of the coefficient}
+\section{Isolated edges and the chain of cuts}
+
+Call a graph with no essential three-edge cut an atom. A marking is empty if $S$ is empty, full if $U$ is empty and mixed otherwise. Put $h(v)=d_S(v)$. In the rest of the proof, degrees in the marking refer to $h$, whereas all graphs before deletion are cubic. An unmarked edge is isolated in the graph with edge set $U$ precisely when both its ends have marked degree two. Let $p$ count these isolated edges and put $D=15\mu-4s$. We write $U(H)$, $p(H)$ and $D(H)$ when specifying the marked graph $H$.
+
+\textbf{Theorem 5.} For every marking of a simple 3-edge-connected cubic graph,
+
+\begin{equation}\label{eq:b5}
+  D=15\mu-4s\ge0.
+\end{equation}
+
+For a mixed atom we prove a stronger assertion. Call an unmarked edge with marked degrees one and two a $(1,2)$-edge. The atom has type 0 if there is no such edge. It has type 2 if some vertex of marked degree zero has three neighbours of marked degree one, each incident with a $(1,2)$-edge. All other mixed atoms have type 1. For an atom of type $i$ we claim that
+
+\begin{equation}\label{eq:b6}
+  D\ge p+q_i,\qquad (q_0,q_1,q_2)=(3,5,6).
+\end{equation}
+
+\textbf{Reduction.} By \eqref{eq:split} both $s$ and $D$ are additive under splitting. For a marked edge $xy$ in an atom of order at least eight, perform the reduction of Lemma 4. Call the two new unmarked edges the $x$ and $y$ shortcuts. With $t=h(x)+h(y)-1$, \eqref{eq:lift} gives
+
+\begin{equation}\label{eq:b7}
+  D(G)\ge D(H)+15-4t.
+\end{equation}
+
+We also use the reduction on $xy$ when $h(x)=h(y)=0$. The graph argument of Lemma 4 is independent of the marking. Now $s$ is unchanged. Subdivision followed by restoration of $xy$ gives $D(G)\ge D(H)$.
+
+\textbf{The order of the cuts.} Each essential cut of $H$ separates the two shortcuts, with neither shortcut crossing. Otherwise one could place $x$ and $y$ on the same side, without increasing the cut, to obtain an essential three-edge cut of $G$. Orient each cut by its shore containing the $x$ shortcut. The oriented shores are nested. Indeed, if two were incomparable, their intersection and the intersection of their complements would contain the respective shortcuts. All four corners would be nonempty. The sum of their boundary sizes is at least twelve by 3-edge-connectivity and at most twelve by the two cuts. Equality excludes edges between opposite corners and makes every corner boundary three. The union of two adjacent corners would then have even boundary, contradicting one of the cuts.
+
+If there are such cuts, take the successive differences of the nested shores, including the first shore and the complement of the last. Call these the parts. Cap the vertices strictly before each part and those strictly after it separately, whenever present. The result is a chain of atoms, with one cap at each end and two in each interior atom. Indeed, split along the cuts in order. Consecutive shores differ by a positive even number of vertices, so every remaining cut stays essential after the preceding contraction. An essential cut of a final piece would lift to another cut of $H$ in the list, but none of the listed cuts separates vertices within a part. Nor can an essential cut separate just the two caps from the part, since that would have even size.
+
+Call the vertices inherited from $H$ original. Each shortcut is internal to its own end part. An edge between parts has one copy in each atom along the interval between its ends, a cap-to-cap edge at intermediate atoms. By Lemma 3 exactly one copy of each marked edge is marked. All copies of an unmarked edge stay unmarked. Internal original edges retain their markings. We write $p(A)$ and $D(A)$ for the values in a capped atom $A$, using its own marking.
+
+\textbf{Counting losses.} Assume \eqref{eq:b5} and \eqref{eq:b6} at smaller orders. For a split $H$ with $e$ mixed end atoms we prove
+
+\begin{equation}\label{eq:b8}
+  D(H)\ge p(H)+3e/2.
+\end{equation}
+
+For each isolated edge of $U(H)$ which is no longer counted internally between original vertices of a final atom, assign one unit as follows. A position is an incidence of an edge with a cap. A cap-to-cap edge has two positions. Only mixed atoms receive charges.
+
+\textbf{Internal edge in a mixed atom.} At least one incident mark was lost at the ends of the edge. For exactly one lost mark, charge one unit to its now unmarked cap position. For at least two, charge half a unit to each of two such positions.
+
+\textbf{Edge between parts.} Both original ends are in mixed atoms. A full atom could not have its unmarked copy. An empty atom would require three distinct caps at the original end, one for this edge and two for originally marked edges. Charge half a unit to the unmarked cap position at each original end.
+
+\textbf{Internal edge in an empty atom.} Both ends must have originally marked edges to both caps. These four vertices have at most two edges leaving them. Thus the atom is $K_4$ and the caps are adjacent. Each neighbouring atom receives at least one of the two marks on its side. Indeed at most one edge can continue through that neighbour as a cap-to-cap edge, and a direct edge has no other place for its mark. Neither neighbour is empty. At least one is mixed, since the edge passing through the two caps of the $K_4$ cannot be marked in both neighbours. Choose one mixed neighbour. Charge half a unit to each of its two positions corresponding to the two originally marked edges from the original ends of the isolated edge.
+
+\begin{center}
+\begin{minipage}{0.94\linewidth}
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(190,81)
+  \linethickness{0.65pt}
+  \qbezier(15,27)(95,121)(175,27)
+  \qbezier(15,27)(55,37)(95,47)
+  \qbezier(15,27)(55,17)(95,7)
+  \qbezier(95,47)(135,37)(175,27)
+  \qbezier(95,7)(135,17)(175,27)
+  {\color{inkblue}\linethickness{1.35pt}\put(95,7){\line(0,1){40}}}
+  \multiput(15,27)(160,0){2}{\makebox(0,0){\color{white}\rule[-2.8pt]{5pt}{5.6pt}}}
+  \multiput(15,27)(160,0){2}{\makebox(0,0){$\circ$}}
+  \multiput(95,7)(0,40){2}{\makebox(0,0){$\bullet$}}
+\end{picture}\par
+\small Figure 2. The empty $K_4$ atom. Open circles are caps. In $H$ the vertical edge is isolated among the unmarked edges and the four sloping edges are marked. The arc represents a through edge.
+\end{minipage}
+\end{center}
+
+These charges never use a position twice. The first rule uses a mark lost at an original vertex, the second an unmarked edge at an original vertex, the third a retained mark or a cap-to-cap position facing the empty $K_4$. An original vertex is on at most one isolated edge of $U(H)$. The positions at opposite ends of a cap-to-cap edge are distinct. A full atom has no unmarked edge, so this accounts for every loss.
+
+A unit charge comes only from losing exactly one mark at an isolated edge. Its ends now have degrees one and two. Thus a type 0 atom pays at most $3/2$ per cap. Three unit charges at one cap would leave the cap with degree zero and its three neighbours of degree one each incident with a $(1,2)$-edge. Hence a type 1 atom pays at most $5/2$ per cap. A type 2 atom pays at most three. In every case \eqref{eq:b6} pays for two caps. At a mixed end of type 0, 1 or 2 the surplus after payment is at least $3/2$, $5/2$ or $3$, respectively. Indeed, $p(H)$ is at most the sum of the local counts $p(A)$ plus all charges, since every surviving internal edge is counted once. Summing by \eqref{eq:split} proves \eqref{eq:b8}. In particular $D(H)\ge p(H)$, also true in the unsplit case by \eqref{eq:b6} or by \eqref{eq:b5} for a smaller graph with $p(H)=0$ in the empty or full case.
+
+\textbf{Two refinements.} If $j\le2$ distinct positions are unused at a mixed end, its surplus is at least $3/2+j/2$. Only type 0 needs this count. In particular this estimate applies when the end part contains the degree-one ends of $j$ disjoint $(1,2)$-edges of $H$. In type 0 each such edge crosses the cap or loses a mark at one of its ends. The position of that crossing edge or lost mark is unused. It is an unmarked position at an original vertex and neither end of the $(1,2)$-edge belongs to an isolated edge of $U(H)$. Disjoint edges give different positions.
+
+The end estimate applies also to a mixed interior atom if every original vertex strictly to one side has marked degree zero in $H$. Its cap facing that side bears no charge. No edge going there was marked or isolated in $U(H)$, and no exceptional empty $K_4$ occurs on that side.
+
+\section{Proof of Theorems 5 and 1}
+
+Induct on the order, proving \eqref{eq:b5} and \eqref{eq:b6} together. At an essential cut only \eqref{eq:b5} is required and follows by additivity. We may assume $G$ is an atom.
+
+\textbf{Small orders.} As in Section 4, for $K_4$ and $K_{3,3}$ we have $\mu\ge\lceil s/3\rceil$. This proves \eqref{eq:b5}. For \eqref{eq:b6} use $p\le\min(n/2,3n/2-s)$ and $p=0$ for $s\le3$, since an isolated edge requires four distinct marks. Substitution suffices except at $s=3,6$. If $s=3$ and $\mu=1$, the marks form a star or triangle, since any disjoint pair is feasible. Either marking has type 0. For $s=6$ in a mixed graph, $D\ge6$ and three edges are unmarked. Either all three are isolated, giving type 0, or at most one is isolated. Type 2 requires at least six unmarked edges.
+
+\textbf{Full marking.} Let $n\ge8$. The empty marking is immediate. With all edges marked suppress any edge. In $H$ exactly the two shortcuts are unmarked, so $p(H)=2$. Every vertex has at least two marks. If $H$ splits, both ends are mixed, since an empty end could have at most one originally marked edge at each original vertex. Otherwise $H$ itself is mixed. Thus \eqref{eq:b6} or \eqref{eq:b8} gives $D(H)\ge5$. Since $t=5$, \eqref{eq:b7} proves \eqref{eq:b5}.
+
+\textbf{A vertex of marked degree one.} Choose such a vertex $x$. In type 2 choose a neighbour of a centre $w$ in its definition. In type 1 use the degree-one end of a $(1,2)$-edge. Suppress the unique marked edge $xy$ at $x$. Now $t=h(y)\le3$.
+
+At most two isolated edges are lost. For $h(y)=3$ only the two other neighbours of $y$ can lose marks. For $h(y)=2$ its unmarked edge may itself be isolated and disappear, but only one other marked neighbour is affected. For $h(y)=1$ there is no loss. Thus for $t\le2$ the gain of at least seven in \eqref{eq:b7} gives $D(G)\ge p(G)+5$. In type 2 with $t=2$ one more unit is needed. The $x$ shortcut has an end retaining two marks, so $H$ is mixed if unsplit and its $x$ end is mixed if split. This supplies the unit by \eqref{eq:b6} or \eqref{eq:b8}. For $t=1$ the gain is eleven.
+
+Let $t=3$. Write $c,d$ for the other two neighbours of $y$, and let $j$ count those incident in $G$ with an isolated edge of $U$. They cannot be each other’s partners by triangle-freeness. Each partner retains two marks, since $x$ had only one mark and no partner can lose a mark at $y$. Thus $p(H)\ge p(G)-j$ and there are $j$ disjoint $(1,2)$-edges in $H$ with degree-one ends at $c$ or $d$.
+
+If $H$ splits and its $y$ end is empty, then $j=0$. Indeed, otherwise take one of these edges, say $cz$. The vertex $z$ retains two marks, so it cannot be in the empty end. The one remaining mark at $c$ also has to leave that end. This contradicts the distinctness of boundary vertices.
+
+In type 0 we need $D(H)\ge p(G)$ since the gain is three. This holds for $j=0$. If $j>0$, an unsplit $H$ has type 1 or 2. If split, its $y$ end is mixed and contributes at least $3/2+j/2\ge j$ by the first refinement.
+
+In types 1 and 2 an endpoint of the $x$ shortcut retains two marks. For an unsplit $H$ we get $D(H)\ge p(G)+3$, using the stronger estimate $p(H)+5$ if $j>0$. If split, the $x$ end is mixed.
+
+For a parent of type 2 the $x$ end contributes at least $5/2$. Only a type 0 end needs proof. The centre $w$ is still present on the $x$ shortcut. Write $b_1,b_2$ for its other neighbours, with respective unmarked partners $a_1,a_2$ of marked degree two. The edges $b_i a_i$ are disjoint, since each $a_i$ has only one unmarked edge. For each $i$ we find an unused position. If $b_i$ is outside, take $wb_i$. If $b_i$ is inside but $a_i$ outside, take $b_i a_i$. These are unmarked crossing edges, neither isolated in $U(H)$. If both are inside, their degrees in $H$ are one and two. Neither can lose a mark at $x$ or be $c$ or $d$, which lie on the opposite shortcut. To avoid a $(1,2)$-edge in the capped atom one of their marks must be lost at its cap. Its position is unused as in Section 5. The positions obtained for the two indices are distinct. This proves the claimed surplus.
+
+The $x$ end therefore contributes at least $3/2$ or $5/2$ in parent type 1 or 2. If the $y$ end is empty then $j=0$ and integrality rounds these contributions up to two or three. Otherwise the $y$ end contributes at least $3/2+j/2$. In this latter case, after subtracting $j$, we obtain $D(H)-p(G)\ge3-j/2\ge2$ in type 1 and $D(H)-p(G)\ge4-j/2\ge3$ in type 2. Adding three proves \eqref{eq:b6}.
+
+\textbf{Adjacent vertices of marked degree zero.} We now have no vertices of marked degree one. If two vertices of degree zero in the marking are adjacent, suppress their edge. All surviving marked degrees are unchanged, and $p(H)\ge p(G)$. If $H$ splits, discard consecutive empty atoms from each end. All original vertices in discarded parts have marked degree zero in $H$. Indeed, by induction no marks arrive from previously discarded parts and each vertex has at most one edge towards the remainder. Marked degree one is excluded.
+
+The first and last nonempty atoms are mixed. Each faces an unmarked shortcut or a cap towards discarded parts with no marked incidences. If they coincide, every isolated edge survives in the one atom. Otherwise the second refinement gives a total surplus of at least three. In the unsplit case use \eqref{eq:b6} directly. Hence $D(G)\ge D(H)\ge p(G)+3$.
+
+\textbf{A congruence.} Now the $z$ vertices of marked degree zero are independent and no vertex has marked degree one. Each unmarked edge not meeting these $z$ vertices is isolated, so $|U|=p+3z$. It follows that
+
+\begin{equation}\label{eq:b9}
+  D(G)-p(G)=15\mu-6n+4|U|-p(G)\equiv0\pmod{3}.
+\end{equation}
+
+The atom has type 0. It remains to show $D(G)>p(G)$.
+
+\textbf{A marked edge between two vertices of marked degree two.} Suppress this edge. At either end at most two isolated edges are lost, one at the former unmarked neighbour and one at the marked neighbour. Thus $p(H)\ge p(G)-4$. At each shortcut the formerly marked neighbour retains at least one mark. If $H$ splits, both ends are mixed. Indeed, in an empty end all original vertices other than the formerly marked neighbour must have degree zero in the marking of $H$, as none of them lost a mark and none can have two marks there. At least one of the two non-shortcut edges of the formerly unmarked neighbour stays inside, and cannot repeat the shortcut. This forces adjacent vertices of marked degree zero in $G$. By \eqref{eq:b6} or \eqref{eq:b8}, $D(H)\ge p(G)-1$. Adding three in \eqref{eq:b7} suffices by \eqref{eq:b9}.
+
+\textbf{The last case.} By connectedness a vertex of marked degree two exists. Each of its marked neighbours has marked degree three. Choose one such neighbour $y$ and a degree-two neighbour $x$ of $y$ so that the other two neighbours $c,d$ of $y$ are not both of marked degree two with a common degree-zero neighbour. Failure for every choice of $x$ would force all three neighbours of $y$ to have marked degree two and the same unmarked neighbour. Those five vertices would have a boundary of size three, impossible in an atom of order at least eight.
+
+Suppress $xy$, so $t=4$. The $x$ shortcut joins the former unmarked neighbour to a vertex whose degree drops from three to two. Any isolated edge at $x$ is thus replaced by an isolated shortcut. The only possible losses are at $c,d$. As before, let $j$ count those incident with an isolated edge of $U(G)$. Their partners retain two marks, since they cannot be each other by triangle-freeness and the only other affected neighbour had degree three. Thus $p(H)\ge p(G)-j$, with $j$ disjoint $(1,2)$-edges as before.
+
+If $H$ is an atom, \eqref{eq:b6} gives $D(H)\ge p(G)+3$, using $p(H)+5$ for $j>0$. Otherwise the $x$ end is mixed since an endpoint retains two marks. Were the $y$ end empty, $c,d$ would both have marked degree one in $H$ with their remaining marks going to the cap. Every other original vertex there kept its marked degree, since the other shortcut is in the opposite part. It therefore has marked degree zero and at least two internal neighbours. As no two such vertices are adjacent, each must meet both $c$ and $d$. There is at least one such vertex, contrary to the choice of $x$.
+
+The two ends give $D(H)\ge p(H)+3+j/2\ge p(G)+3-j/2\ge p(G)+2$ by the first refinement. In either case \eqref{eq:b7} costs just one unit. This proves $D(G)>p(G)$, and \eqref{eq:b9} finishes the induction.\unskip\nobreak\hfill\penalty50\hskip1em\null\nobreak\hfill$\square$
+
+\textbf{Proof of Theorem 1.} With every edge marked, \eqref{eq:b5} gives $15\mu\ge6n$. To keep one prescribed edge $f$, set $U=\{f\}$. Then $s=3n/2-1$ is not divisible by three. Split along essential cuts until all pieces are atoms. At least one atom is mixed, since both empty and full atoms have mark counts divisible by three. By additivity and \eqref{eq:b6}, $D\ge3$. Also $D\equiv1\pmod3$, so $D\ge4$. Hence $15\mu\ge4s+4=6n$ again.\unskip\nobreak\hfill\penalty50\hskip1em\null\nobreak\hfill$\square$
+
+\section{Sharpness of the coefficient}
 
 The Petersen graph attains equality in Theorem 1 at $n=10$. For an asymptotic upper bound we use Rosenfeld’s substitution \cite[proof of Theorem 1]{rosenfeld}, originally applied to 2-factors.
 
-\textbf{Proposition 5.} For every even $t\geq 4$ there is a 3-connected cubic graph on $10t$ vertices with maximum 2-removable matching size $4t$.
+\textbf{Proposition 6.} For every even $t\geq 4$ there is a 3-connected cubic graph on $10t$ vertices with maximum 2-removable matching size $4t$.
 
 \textit{Proof.} Start with the prism over a cycle of length $t$. Replace every vertex of one bipartition class by the Petersen graph $P$ minus a vertex 0, attaching the three exposed neighbours bijectively to the old neighbours. There are $t$ fragments and $t$ unchanged vertices.
 
@@ -158,9 +281,14 @@ Thus $P$ has no 2-removable perfect matching. Given a 2-removable matching of th
 
 Conversely, the matching $\{12,49,57,68\}$ in $P$ avoids the cap. Its complement consists of three internally disjoint paths between 0 and 3. Join these choices to the empty matching of the prism by the state-0 construction in Lemma 3. This attains $4t$.\unskip\nobreak\hfill\penalty50\hskip1em\null\nobreak\hfill$\square$
 
-Thus the supremum of the universal asymptotic coefficients lies in $[3/8,2/5]$. Equivalently, the supremum of the possible improvements $\varepsilon$ lies in $[1/24,1/15]$.
+\textbf{Proposition 7.} Every ratio $\mu(H,E(H))/|V(H)|$ for a simple 3-connected cubic graph $H$ occurs at arbitrarily large orders.
 
-\newpage
+\textit{Proof.} Use the prism in Proposition 6, now inserting $t$ copies of $H$ with one vertex removed from each. The order is $t|V(H)|$. Projection back to $H$ bounds the number of deletions by $t\mu(H,E(H))$, since the fragment edge sets including their boundaries partition the edges. If an optimum in $H$ misses a vertex, remove that vertex and join in state 0. Otherwise the optimum is perfect. The prism has a Hamilton cycle obtained by opening the two rings at corresponding edges and joining the ends by two rungs. Its complement is a perfect matching. At each replaced vertex attach the ports so the selected edge agrees with the selected edge in the copy of $H$. Joining in these states attains the upper bound. Every selected prism edge is already counted once in a fragment. \hfill$\square$
+
+Theorem 1 and Proposition 6 give the exact universal asymptotic coefficient $2/5$ and the largest possible improvement $\varepsilon=1/15$.
+
+\textbf{Unit-cost cut relaxation.} Assign each edge a value in $[0,1]$ and minimize the sum of the values subject to the condition that each nonempty proper vertex set has at least two units on its edge boundary. Summing over singleton shores gives a lower bound of $n$, attained by assigning $2/3$ to every edge. Integral solutions are precisely the 2-edge-connected spanning subgraphs. Theorem 1 and Proposition 6 therefore give an exact worst-case integrality gap of $11/10$ on this class.
+
 \section{Computational checks and formal scope}
 
 We generated the connected simple cubic graphs through order 14 with nauty \cite{mckay}, filtered by deleting every vertex pair and tested all matchings by an articulation-point search on the complement. The resulting 419 graphs gave 1,223,798 matchings, of which 913,087 were 2-removable.
@@ -184,13 +312,18 @@ $n$ & Graphs & Maximum sizes \\
 \end{minipage}
 \end{center}
 
-An independent C++ enumeration, using the same graph lists, tested all 730,546,845 nonempty markings through order 14. Of these, 149,087,816 met the additional hypotheses of Theorem 2. Neither inequality failed. No computation is used in the proof.
+An independent C++ enumeration on the same lists tested all 730,546,845 nonempty markings through order 14. Of these, 149,087,816 met the additional hypotheses of Theorem 2. Equality in \eqref{eq:b5} occurred six times. Among 181,051,746 mixed markings of atoms, the counts in types 0, 1 and 2 were 12,658,138, 167,399,306 and 994,302. All inequalities held.
 
-\textbf{Verification note.} Lean 4 checks the four-state assignment, local cut inequalities, induction on reduction data and final constants. The premise of \texttt{Kernel.problem52} is a derivation. Constructing it from an arbitrary graph, including existence and lifting of the reductions, is proved on paper. This preprint was prepared with AI assistance and has not undergone journal peer review.
+Four nonnegative integer weight vectors gave 5,904 oriented tests of Lemma 3. A separate census through order 22 covered 6,339,157 eligible graphs. At order 22 exactly one had maximum nine. Completeness at that order relies on the House of Graphs catalogue \cite{hog}. No computation is used in the proofs.
+
+\textbf{Acknowledgement.} I thank Hojin Chu for pointing out the reverse inequality in Lemma 3 and drawing my attention to Barahona and Mahjoub \cite{bm}.
+
+\textbf{Verification note.} Lean 4 checks the cut table identity, its nonnegative integer weight version and the induction for Theorem 2 on reduction data. For Theorem 5 it checks induction on numerical certificates, the charge bounds given the incidence data and the conclusions with all edges eligible or one edge forbidden. Constructing the reductions and proving the graph properties of the chain and the charges remain paper arguments. AI tools assisted in developing and checking the proofs, writing code and drafting the text. This preprint has not undergone journal peer review.
 
 {\small\url{https://github.com/qqhgdkktu/cubic-matching}}
 
-\begin{thebibliography}{4}
+\newpage
+\begin{thebibliography}{7}
 \bibitem{chu} H.~Chu and S.~Fujita.
 \emph{Removable matchings in cubic graphs}. Preprint, 10 December 2026.
 Theorem~1.1 and Problem~5.2, pp.~2, 13.
@@ -206,9 +339,17 @@ The number of cycles in 2-factors of cubic graphs.
 Practical graph isomorphism, II.
 \emph{Journal of Symbolic Computation} \textbf{60} (2014), 94--112.
 \href{https://doi.org/10.1016/j.jsc.2013.09.003}{doi:10.1016/j.jsc.2013.09.003}.
+\bibitem{bm} F.~Barahona and A.~R.~Mahjoub.
+On two-connected subgraph polytopes.
+\emph{Discrete Mathematics} \textbf{147} (1995), 19--34.
+\href{https://doi.org/10.1016/0012-365X(94)00255-H}{doi:10.1016/0012-365X(94)00255-H}.
+\bibitem{bit} S.~Boyd, S.~Iwata and K.~Takazawa.
+Finding 2-factors closer to TSP tours in cubic graphs.
+\emph{SIAM Journal on Discrete Mathematics} \textbf{27} (2013), 918--939.
+\href{https://doi.org/10.1137/110843514}{doi:10.1137/110843514}.
+\bibitem{hog} House of Graphs. Cubic graphs. \url{https://houseofgraphs.org/Cubic}. Accessed 15 December 2026.
 \end{thebibliography}
 
-\newpage
 \section*{Reproduction}
 
 The public repository contains the English and Russian texts, editable Word versions, the Lean sources and a fixed graph6 census. The commands below use Lean 4.36.0, Python 3.10 or later and a C++20 compiler. Run them from the repository root.
@@ -228,5 +369,7 @@ The first command compiles each Lean module from source in a temporary directory
 The C++ program generates matchings in increasing edge order and deletes each vertex in turn from every complement. For each $S$ it computes $\mu$ directly through order 10. For larger orders an infeasible $S$ receives the largest value among its one-edge deletions. The program recognises the second hypothesis by forming unions of arbitrary pairs of matchings.
 
 The full outputs are in the verification directory. Instructions for regenerating the census are in \texttt{tests/fixtures/README.md}.
+
+For the weighted check run \texttt{python3 tests/weighted.py}. The larger census, its input hashes and separate instructions are in \texttt{tests/two\_fifths/README.md}.
 
 \end{document}

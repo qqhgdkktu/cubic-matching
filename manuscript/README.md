@@ -1,6 +1,6 @@
 # Removable matchings in 3-connected cubic graphs
 
-**Mikita Aharodni** · 12 December 2026
+**Mikita Aharodni** · 12 December 2026, revised 15 December 2026
 
 The [English](cubic-matching-en.tex) and [Russian](cubic-matching-ru.tex) LaTeX files are self-contained sources for the two published PDFs. The parallel [English](en.txt) and [Russian](ru.txt) text files supply the editable Word editions. When revising the argument, update both source formats in each language.
 
@@ -24,7 +24,7 @@ Use Python 3.10 or later, python-docx, lxml and Pillow. For the English edition,
 python3 manuscript/build.py /tmp/cubic-paper/word
 ```
 
-The builder reads a paragraph per line, with directives for headings, equations, the diagram, the table and the bibliography. The four numbered displays are editable Office Math objects. The English file embeds [Latin Modern Roman](https://ctan.org/pkg/lm) by Bogusław Jackowski and Janusz Marian Nowacki. The Russian file requests Times New Roman.
+The builder reads a paragraph per line, with directives for headings, equations, the diagrams, the table and the bibliography. The nine numbered displays are editable Office Math objects. The English file embeds [Latin Modern Roman](https://ctan.org/pkg/lm) by Bogusław Jackowski and Janusz Marian Nowacki. The Russian file requests Times New Roman.
 
 To inspect the Word layout with LibreOffice, use a separate output directory. Word processors may substitute fonts and move page breaks.
 
